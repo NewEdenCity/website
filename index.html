@@ -28,6 +28,60 @@
 .bird:nth-child(4) { left: 10px; top: 17px; scale: .8; animation-delay: -.13s; }
 .bird:nth-child(5) { left: 33px; top: 19px; scale: .8; animation-delay: -.3s; }
 
+
+.high-clouds {
+  position: absolute; inset: 9% 0 auto; height: 24%;
+  opacity: .48;
+  background: linear-gradient(90deg, #a5bba4, #caa995 72%, #efd0a0);
+  clip-path: polygon(
+    0 36%, 9% 36%, 9% 27%, 21% 27%, 21% 33%, 31% 33%, 31% 40%,
+    18% 40%, 18% 45%, 0 45%, 0 36%,
+    100% 36%, 100% 68%, 86% 68%, 86% 74%, 67% 74%, 67% 80%, 53% 80%,
+    53% 74%, 60% 74%, 60% 67%, 72% 67%, 72% 60%, 91% 60%, 91% 55%,
+    100% 55%, 100% 36%, 0 36%
+  );
+}
+.far-mountains {
+  position: absolute; inset: auto 0 25%; height: 44%;
+  background: linear-gradient(#809e96, #c3bb91 78%);
+  clip-path: polygon(
+    0 42%, 4% 42%, 4% 30%, 8% 30%, 8% 22%, 12% 22%, 12% 10%,
+    16% 10%, 16% 4%, 22% 4%, 22% 12%, 26% 12%, 26% 20%,
+    31% 20%, 31% 32%, 36% 32%, 36% 41%, 42% 41%, 42% 51%,
+    51% 51%, 51% 38%, 56% 38%, 56% 27%, 63% 27%, 63% 16%,
+    69% 16%, 69% 12%, 75% 12%, 75% 20%, 81% 20%, 81% 29%,
+    88% 29%, 88% 19%, 94% 19%, 94% 12%, 100% 12%, 100% 100%, 0 100%
+  );
+}
+.terraced-fields {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, #a5b783 0 2px, #63877b 2px 6px, transparent 6px 12px);
+  opacity: .72;
+  clip-path: polygon(
+    0 35%, 14% 35%, 14% 42%, 21% 42%, 21% 51%, 28% 51%, 28% 69%,
+    0 69%, 0 35%, 63% 35%, 77% 35%, 77% 44%, 83% 44%, 83% 52%,
+    91% 52%, 91% 66%, 62% 66%, 62% 53%, 57% 53%, 57% 45%, 63% 45%,
+    63% 35%, 0 35%
+  );
+}
+.back-district {
+  position: absolute; inset: auto 0 34%; height: 24%;
+}
+.back-block {
+  position: absolute; bottom: var(--base); left: var(--x);
+  width: var(--w); height: var(--h);
+  background: linear-gradient(90deg, #647e70 0 73%, #516f66 73%);
+  border-top: 2px solid #9cac85;
+}
+.back-block::before {
+  content: ""; position: absolute; inset: 13% 27% 7% 10%;
+  background: repeating-linear-gradient(90deg, #647e70 0 2px, transparent 2px 5px),
+              repeating-linear-gradient(0deg, #a9ad7e 0 2px, #576f65 2px 7px);
+}
+.back-block::after {
+  content: ""; position: absolute; bottom: 100%; left: 15%;
+  width: 65%; height: 3px; background: #769177;
+}
 .hills {
   position: absolute; inset: auto 0 25%; height: 45%;
   background: #789791;
@@ -309,7 +363,23 @@
 @keyframes sway{to{transform:rotate(8deg)}}@keyframes twinkle{to{opacity:.35}}@keyframes cloud{to{transform:translateX(1450px)}}@keyframes reflection{to{transform:translateX(-40px)}}@media(max-width:600px){.frame{padding:9px}.top{font-size:9px}.city{gap:1%;padding:0 1%}.caption{font-size:8px}}
 </style>
 </head>
-<body><main class="frame"><header class="top"><strong>✦ SOLSTICE BOROUGH</strong><span>Living city · District 07</span></header><section class="screen" aria-label="Animated solarpunk city at sunset with rooftop gardens, solar panels, wind turbines, birds, a waterfront promenade with pedestrians, two ferries, and a four-car electric train"><div class="sky"></div><div class="stars"></div><div class="moon"></div><div class="cloud"></div><div class="cloud c2"></div><div class="flock"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock b"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock c"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="hills"></div><div class="ridge"></div><div class="city" aria-hidden="true">
+<body><main class="frame"><header class="top"><strong>✦ SOLSTICE BOROUGH</strong><span>Living city · District 07</span></header><section class="screen" aria-label="Animated solarpunk city at sunset with rooftop gardens, solar panels, wind turbines, birds, a waterfront promenade with pedestrians, two ferries, and a four-car electric train"><div class="sky"></div><div class="stars"></div><div class="high-clouds" aria-hidden="true"></div><div class="moon"></div><div class="cloud"></div><div class="cloud c2"></div><div class="flock"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock b"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock c"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="far-mountains" aria-hidden="true"></div>
+<div class="hills" aria-hidden="true"><div class="terraced-fields"></div></div>
+<div class="ridge"></div>
+<div class="back-district" aria-hidden="true">
+  <i class="back-block" style="--x:1%;--w:4%;--h:37%;--base:16%"></i>
+  <i class="back-block" style="--x:4.8%;--w:3.5%;--h:28%;--base:12%"></i>
+  <i class="back-block" style="--x:24%;--w:3.4%;--h:44%;--base:20%"></i>
+  <i class="back-block" style="--x:27%;--w:4.7%;--h:54%;--base:18%"></i>
+  <i class="back-block" style="--x:31%;--w:4%;--h:32%;--base:24%"></i>
+  <i class="back-block" style="--x:49%;--w:3.4%;--h:46%;--base:15%"></i>
+  <i class="back-block" style="--x:52.1%;--w:3.5%;--h:32%;--base:20%"></i>
+  <i class="back-block" style="--x:75%;--w:4%;--h:42%;--base:17%"></i>
+  <i class="back-block" style="--x:78.6%;--w:4.4%;--h:55%;--base:18%"></i>
+  <i class="back-block" style="--x:82.5%;--w:3.8%;--h:38%;--base:21%"></i>
+  <i class="back-block" style="--x:94.7%;--w:4%;--h:40%;--base:18%"></i>
+  <i class="back-block" style="--x:98%;--w:3%;--h:49%;--base:16%"></i>
+</div><div class="city" aria-hidden="true">
 
   <div class="building" style="--h:48%;--wall:#5e8169;--width:1.12">
     <div class="facade"><span class="sign">GARDEN</span></div>
