@@ -161,6 +161,37 @@
   width: 12px; height: clamp(4px, 1vw, 13px);
   background: repeating-linear-gradient(#edce8f77 0 2px, transparent 2px 4px);
 }
+
+.walker {
+  position: absolute; z-index: 1; bottom: -1px; left: -20px;
+  width: 10px; height: 17px;
+  animation: promenade-walk var(--pace) linear var(--offset) infinite;
+}
+.walker.returning { animation-direction: reverse; }
+.walker.near { bottom: -4px; z-index: 2; }
+.walker-head {
+  position: absolute; top: 0; left: 3px; width: 5px; height: 5px;
+  background: var(--skin); border-top: 2px solid var(--hair);
+}
+.walker-body {
+  position: absolute; z-index: 1; top: 5px; left: 2px;
+  width: 7px; height: 7px; background: var(--coat);
+  box-shadow: inset 2px 0 #182d4055;
+}
+.walker-leg {
+  position: absolute; top: 11px; left: 4px; width: 2px; height: 6px;
+  background: #243941; transform-origin: top;
+  animation: walking-step .5s steps(2) infinite alternate;
+  animation-delay: var(--offset);
+}
+.walker-leg + .walker-leg {
+  left: 6px; background: #354e53; animation-direction: alternate-reverse;
+}
+@keyframes promenade-walk { to { left: calc(100% + 20px); } }
+@keyframes walking-step {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(24deg); }
+}
 .ferry {
   position: absolute; bottom: 20%; left: 0; width: clamp(34px, 6vw, 76px);
   height: clamp(9px, 1.8vw, 22px);
@@ -245,7 +276,7 @@
 @keyframes sway{to{transform:rotate(8deg)}}@keyframes twinkle{to{opacity:.35}}@keyframes cloud{to{transform:translateX(1450px)}}@keyframes reflection{to{transform:translateX(-40px)}}@media(max-width:600px){.frame{padding:9px}.top{font-size:9px}.city{gap:1%;padding:0 1%}.caption{font-size:8px}}
 </style>
 </head>
-<body><main class="frame"><header class="top"><strong>✦ SOLSTICE BOROUGH</strong><span>Living city · District 07</span></header><section class="screen" aria-label="Animated solarpunk city at sunset with rooftop gardens, solar panels, wind turbines, birds, a waterfront ferry, and an electric train"><div class="sky"></div><div class="stars"></div><div class="moon"></div><div class="cloud"></div><div class="cloud c2"></div><div class="flock"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock b"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock c"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="hills"></div><div class="ridge"></div><div class="city" aria-hidden="true">
+<body><main class="frame"><header class="top"><strong>✦ SOLSTICE BOROUGH</strong><span>Living city · District 07</span></header><section class="screen" aria-label="Animated solarpunk city at sunset with rooftop gardens, solar panels, wind turbines, birds, a waterfront promenade with pedestrians, a ferry, and an electric train"><div class="sky"></div><div class="stars"></div><div class="moon"></div><div class="cloud"></div><div class="cloud c2"></div><div class="flock"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock b"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock c"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="hills"></div><div class="ridge"></div><div class="city" aria-hidden="true">
 
   <div class="building" style="--h:48%;--wall:#5e8169;--width:1.12">
     <div class="facade"><span class="sign">GARDEN</span></div>
@@ -300,6 +331,18 @@
   <i class="shore-garden" style="--x:55%"></i><i class="shore-garden" style="--x:82%"></i>
   <i class="shore-lamp" style="--x:17%"></i><i class="shore-lamp" style="--x:41%"></i>
   <i class="shore-lamp" style="--x:66%"></i><i class="shore-lamp" style="--x:91%"></i>
+  <div class="walker" style="--pace:32s;--offset:-7s;--coat:#f3c470;--skin:#e7ac83;--hair:#533d3e">
+    <i class="walker-head"></i><i class="walker-body"></i><i class="walker-leg"></i><i class="walker-leg"></i>
+  </div>
+  <div class="walker near" style="--pace:32s;--offset:-8s;--coat:#ca7881;--skin:#a76546;--hair:#283a3c">
+    <i class="walker-head"></i><i class="walker-body"></i><i class="walker-leg"></i><i class="walker-leg"></i>
+  </div>
+  <div class="walker returning near" style="--pace:25s;--offset:-9s;--coat:#9cbded;--skin:#eac19a;--hair:#5a4741">
+    <i class="walker-head"></i><i class="walker-body"></i><i class="walker-leg"></i><i class="walker-leg"></i>
+  </div>
+  <div class="walker returning" style="--pace:37s;--offset:-5s;--coat:#a6d98b;--skin:#a76952;--hair:#253737">
+    <i class="walker-head"></i><i class="walker-body"></i><i class="walker-leg"></i><i class="walker-leg"></i>
+  </div>
 </div><div class="railway" aria-hidden="true"></div>
 <div class="train" aria-hidden="true">
   <i class="train-car train-tail"></i>
