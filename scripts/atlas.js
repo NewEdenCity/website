@@ -942,6 +942,7 @@ for (const [x, y, kind] of [
 ]) {
   skyline.push(art.landmark(x, y, kind));
 }
+skyline.sort((a, b) => a.y - b.y);
 for (let i = 0; i < 560; i++) {
   const a = random() * fullTurn;
   const x = 382 + Math.cos(a) * (324 + random() * 17),
@@ -1088,7 +1089,47 @@ function animateTurbines(time) {
 }
 
 let litGround, litForeground, atmosphere;
-let litSkyline;
+let skylineBatches;
+
+function batchSkyline(items) {
+  const batches = [];
+  let start = 0;
+  const batchSize = 16;
+  for (const [index, item] of items.entries()) {
+    // The moving courtyard sits immediately after its own sprite in depth order.
+    if (index - start + 1 < batchSize && !item.court && index < items.length - 1) continue;
+    const sprites = items.slice(start, index + 1);
+    const x = Math.min(...sprites.map((sprite) => sprite.x));
+    const top = Math.min(...sprites.map((sprite) => sprite.top));
+    const right = Math.max(...sprites.map((sprite) => sprite.x + sprite.image.width));
+    const bottom = Math.max(...sprites.map((sprite) => sprite.top + sprite.image.height));
+    const image = makeCanvas(right - x, bottom - top);
+    const g = image.getContext('2d');
+    for (const sprite of sprites) g.drawImage(sprite.image, sprite.x - x, sprite.top - top);
+    batches.push({ sprites, image, x, top, y: item.y, court: item.court });
+    start = index + 1;
+  }
+  return batches;
+}
+
+function drawSkyline(actors, time, dark) {
+  actors.sort((a, b) => a.y - b.y);
+  let next = 0;
+  for (const batch of skylineBatches) {
+    while (next < actors.length && actors[next].y < batch.sprites[0].y) actors[next++].paint();
+    if (next === actors.length || actors[next].y >= batch.y) {
+      ctx.drawImage(batch.image, batch.x, batch.top);
+    } else {
+      // Only a batch crossed by an actor needs its sprites drawn individually.
+      for (const sprite of batch.sprites) {
+        while (next < actors.length && actors[next].y < sprite.y) actors[next++].paint();
+        ctx.drawImage(sprite.image, sprite.x, sprite.top);
+      }
+    }
+    if (batch.court) art.courtyardMotion(time, dark);
+  }
+  while (next < actors.length) actors[next++].paint();
+}
 
 function relight() {
   const preset = atlasLighting[CityLight.mode];
@@ -1096,7 +1137,15 @@ function relight() {
   const landscape = litGround.getContext('2d');
   landscape.drawImage(tintedCanvas(groundCanvas, preset.tint), 0, 0);
   paintAtlasSky(landscape, preset);
-  if (preset.stars) art.illuminate(landscape);
+  if (preset.stars) {
+    art.illuminate(landscape);
+    for (let x = 132; x < 640; x += 16) {
+      if (bridges.some((bridge) => Math.abs(bridge - x) < 10)) continue;
+      const y = canalY(x) + 10;
+      oval(landscape, x, y + 1, 4, 2, '#efbc6c58');
+      rect(landscape, x, y, 1, 1, '#ffe4aa');
+    }
+  }
   litForeground = tintedCanvas(foreground, preset.tint);
 
   atmosphere = makeCanvas(width, height);
@@ -1110,7 +1159,7 @@ function relight() {
   gradient.addColorStop(0.35, tone + (CityLight.mode === 'sunset' ? '60' : '30'));
   gradient.addColorStop(1, tone + '00');
   rect(haze, 0, 0, width, 260, gradient);
-  litSkyline = skyline.map((item) => ({
+  const litSprites = skyline.map((item) => ({
     ...item,
     image: tintedCanvas(
       item.image,
@@ -1118,6 +1167,7 @@ function relight() {
       preset.window,
     ),
   }));
+  skylineBatches = batchSkyline(litSprites);
 }
 
 function tintedCanvas(source, tint, windowColor) {
@@ -1151,14 +1201,6 @@ function tintedCanvas(source, tint, windowColor) {
 
 function draw(time) {
   ctx.drawImage(litGround, 0, 0);
-  if (CityLight.mode === 'night' || CityLight.mode === 'sundown') {
-    for (let x = 132; x < 640; x += 16) {
-      const y = canalY(x) + 10;
-      if (bridges.some((bridge) => Math.abs(bridge - x) < 10)) continue;
-      oval(ctx, x, y + 1, 4, 2, '#efbc6c58');
-      rect(ctx, x, y, 1, 1, '#ffe4aa');
-    }
-  }
   drawWater(time);
   animateTurbines(time);
   drawPeople(time);
@@ -1189,14 +1231,11 @@ function draw(time) {
     actors.push({ y, paint: () => drawTrain(ctx, x, y, tangent, compression, car) });
   }
 
-  for (const item of [...litSkyline, ...actors].sort((a, b) => a.y - b.y)) {
-    if (item.image) ctx.drawImage(item.image, item.x, item.top);
-    else item.paint();
-    if (item.court) art.courtyardMotion(time, atlasLighting[CityLight.mode].stars);
-  }
+  const dark = atlasLighting[CityLight.mode].stars;
+  drawSkyline(actors, time, dark);
   ctx.drawImage(atmosphere, 0, 0);
   paintSun(ctx, 384, 57, 0.8, time);
-  art.animate(time, atlasLighting[CityLight.mode].stars);
+  art.animate(time, dark);
   ctx.drawImage(litForeground, 0, 0);
 }
 

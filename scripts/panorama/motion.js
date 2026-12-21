@@ -6,16 +6,96 @@
     document.createElement('canvas'),
     district,
   );
-  const box = (x, y, w, h, c) => {
-    g.fillStyle = c;
-    g.fillRect(Math.round(x), Math.round(y), w, h);
+  const paintBox = (ctx, x, y, w, h, c) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(Math.round(x), Math.round(y), w, h);
   };
-  function glow(x, y, r, c) {
-    const grad = g.createRadialGradient(x, y, 0, x, y, r);
+  const box = (x, y, w, h, c) => paintBox(g, x, y, w, h, c);
+  function paintGlow(ctx, x, y, r, c) {
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
     grad.addColorStop(0, c);
     grad.addColorStop(1, c.slice(0, 7) + '00');
-    box(x - r, y - r, r * 2, r * 2, grad);
+    paintBox(ctx, x - r, y - r, r * 2, r * 2, grad);
   }
+  const glow = (x, y, r, c) => paintGlow(g, x, y, r, c);
+  const darkMode = () => ['night', 'sundown'].includes(CityLight.mode);
+  const bank = district === 'south-bank',
+    canal = district === 'canal-quarter';
+  let roofLights, hallLights;
+
+  function paintStreetLights(ctx) {
+    for (let x = 14; x < 640; x += 26) {
+      const y = bank || canal ? 257 : district === 'heart' ? 262 : 248;
+      if (district === 'city-hall' && Math.abs(x - 320) < 100) continue;
+      paintGlow(ctx, x, y, 10, '#ffa33c88');
+      paintBox(ctx, x, y - 1, 2, 2, '#fff19c');
+      if (bank) {
+        paintGlow(ctx, x, rail(x) + 4, 7, '#ffb04a77');
+        paintBox(ctx, x, rail(x) + 3, 2, 1, '#fff2a1');
+      }
+    }
+  }
+
+  function lampLayer(height, paint) {
+    const layer = document.createElement('canvas');
+    layer.width = 640;
+    layer.height = height;
+    paint(layer.getContext('2d'));
+    return layer;
+  }
+
+  function paintRoofLights(ctx) {
+    if (canal || district === 'gardens') {
+      const roofs = canal
+        ? [
+            [116, 146, 28],
+            [402, 145, 53],
+            [501, 176, 38],
+          ]
+        : [
+            [53, 196, 64],
+            [482, 195, 68],
+            [238, 186, 105],
+          ];
+      for (const [x, y, r] of roofs) {
+        paintGlow(ctx, x, y - r * 0.36, Math.round(r * 0.85), '#ffb14866');
+        paintGlow(ctx, x, y - r * 0.8 - 8, 9, '#ffb148cc');
+        paintBox(ctx, x - 1, y - r * 0.8 - 9, 3, 3, '#ffe190');
+      }
+      if (canal)
+        for (let x = 14; x < 640; x += 31) {
+          paintGlow(ctx, x, 232, 18, '#ff8e31a0');
+          paintBox(ctx, x, 229, 3, 4, '#ffdf79');
+        }
+    }
+    if (bank || district === 'heart') paintGlow(ctx, 320, 149, 67, '#ff952e55');
+  }
+
+  function paintHallLights(ctx) {
+    for (const [x, y] of [
+      [115, 95],
+      [320, 47],
+      [525, 95],
+    ]) {
+      paintGlow(ctx, x, y, 12, '#ffc540a8');
+      paintBox(ctx, x - 1, y - 1, 3, 3, '#ffde69');
+    }
+    paintGlow(ctx, 320, 150, 79, '#ffa5419c');
+    paintGlow(ctx, 320, 55, 49, '#ffbc554d');
+    for (let j = -23; j <= 23; j++) {
+      const w = Math.round(Math.sqrt(529 - j * j));
+      paintBox(ctx, 320 - w, 150 + j, w * 2 + 1, 1, '#ffde87');
+    }
+    for (const x of [115, 320, 525]) {
+      paintGlow(ctx, x, 225, 38, '#ffad4899');
+      for (let i = -1; i <= 1; i++) paintBox(ctx, x + i * 5, 226, 2, 16, '#ffcd79');
+    }
+    for (const x of [164, 198, 232, 408, 442, 476]) {
+      paintGlow(ctx, x, 187, 17, '#ffab5577');
+      for (let i = -1; i <= 1; i++) paintBox(ctx, x + i * 5, 188, 2, 10, '#ffdc8a');
+    }
+  }
+
   function train(t) {
     // Leave more time between trains at night without slowing a crossing.
     const lead = 820 - ((t * 32 + 466) % (CityLight.isNight ? 1344 : 960));
@@ -247,30 +327,7 @@
           );
       }
     }
-    if (dark) {
-      for (const [x, y] of [
-        [115, 95],
-        [320, 47],
-        [525, 95],
-      ]) {
-        glow(x, y, 12, '#ffc540a8');
-        box(x - 1, y - 1, 3, 3, '#ffde69');
-      }
-      glow(320, 150, 79, '#ffa5419c');
-      glow(320, 55, 49, '#ffbc554d');
-      for (let j = -23; j <= 23; j++) {
-        const w = Math.round(Math.sqrt(529 - j * j));
-        box(320 - w, 150 + j, w * 2 + 1, 1, '#ffde87');
-      }
-      for (const x of [115, 320, 525]) {
-        glow(x, 225, 38, '#ffad4899');
-        for (let i = -1; i <= 1; i++) box(x + i * 5, 226, 2, 16, '#ffcd79');
-      }
-      for (const x of [164, 198, 232, 408, 442, 476]) {
-        glow(x, 187, 17, '#ffab5577');
-        for (let i = -1; i <= 1; i++) box(x + i * 5, 188, 2, 10, '#ffdc8a');
-      }
-    }
+    if (dark) g.drawImage(hallLights, 0, 0);
     const ink = '#582e29';
     for (let i = 0; i < 12; i++) {
       const a = (i * Math.PI) / 6;
@@ -302,10 +359,10 @@
     }
   }
   function draw(t) {
+    // Translucent pixels in the background must not retain the previous frame.
+    g.clearRect(0, 0, canvas.width, canvas.height);
     g.drawImage(background, 0, 0);
-    const dark = ['night', 'sundown'].includes(CityLight.mode);
-    const bank = district === 'south-bank',
-      canal = district === 'canal-quarter';
+    const dark = darkMode();
     if (dark) {
       for (let i = 0; i < 145; i++)
         box(
@@ -315,16 +372,6 @@
           1,
           Math.sin(t * 2 + i) > 0.2 ? '#ffefbb' : '#afcaf588',
         );
-      for (let x = 14; x < 640; x += 26) {
-        const y = bank || canal ? 257 : district === 'heart' ? 262 : 248;
-        if (district === 'city-hall' && Math.abs(x - 320) < 100) continue;
-        glow(x, y, 10, '#ffa33c88');
-        box(x, y - 1, 2, 2, '#fff19c');
-        if (bank) {
-          glow(x, rail(x) + 4, 7, '#ffb04a77');
-          box(x, rail(x) + 3, 2, 1, '#fff2a1');
-        }
-      }
       if (bank || canal)
         for (let i = 0; i < 340; i++) {
           const y = 264 + ((i * 17) % 94),
@@ -332,30 +379,7 @@
           if (canal || y < rail(x) - 14 || (y > rail(x) + 10 && Math.abs(((x + 69) % 87) - 43) < 32))
             box(x, y, 1 + (i % 6), 1, i % 4 ? '#ffbf6244' : '#ffe895aa');
         }
-      if (canal || district === 'gardens') {
-        const roofs = canal
-          ? [
-              [116, 146, 28],
-              [402, 145, 53],
-              [501, 176, 38],
-            ]
-          : [
-              [53, 196, 64],
-              [482, 195, 68],
-              [238, 186, 105],
-            ];
-        for (const [x, y, r] of roofs) {
-          glow(x, y - r * 0.36, Math.round(r * 0.85), '#ffb14866');
-          glow(x, y - r * 0.8 - 8, 9, '#ffb148cc');
-          box(x - 1, y - r * 0.8 - 9, 3, 3, '#ffe190');
-        }
-        if (canal)
-          for (let x = 14; x < 640; x += 31) {
-            glow(x, 232, 18, '#ff8e31a0');
-            box(x, 229, 3, 4, '#ffdf79');
-          }
-      }
-      if (bank || district === 'heart') glow(320, 149, 67, '#ff952e55');
+      if (roofLights) g.drawImage(roofLights, 0, 0);
       g.drawImage(CityLight.moon, 462, 29);
     }
     if (bank) paintSun(g, 320, 66, 1, t);
@@ -404,6 +428,12 @@
   function relight() {
     background = grade(scene);
     trees = grade(front);
+    if (darkMode()) {
+      // Street lamps are below the stars and behind the moving reflections.
+      paintStreetLights(background.getContext('2d'));
+      if (district === 'city-hall') hallLights ??= lampLayer(263, paintHallLights);
+      else roofLights ??= lampLayer(250, paintRoofLights);
+    }
     draw(time);
   }
   motion.onclick = () => {
