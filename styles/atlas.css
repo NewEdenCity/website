@@ -128,3 +128,13 @@ html[data-travel] .pin {
 .pin[data-scene-link='city-hall']::after {
   top: 66%;
 }
+.pin[data-scene-link='heart'] {
+  width: 17%;
+  height: 10%;
+}
+.pin[data-scene-link='heart']::before {
+  inset: 0;
+}
+.pin[data-scene-link='heart'] span {
+  bottom: calc(100% + 6px);
+}

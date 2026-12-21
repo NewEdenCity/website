@@ -15,7 +15,7 @@ const districts = [
     id: 'heart',
     name: 'City Heart',
     x: 50,
-    y: 32,
+    y: 52,
     heading: 'The turbine court',
     description:
       'Standing below the sun tower, you can hear the turbines turning behind the arches. Water jets cool the stone plaza where the inner ring meets the tower.',
