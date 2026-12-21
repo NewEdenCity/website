@@ -98,6 +98,8 @@
       .quarter { left: 59%; padding: .32rem .45rem; }
     }
   </style>
+  <link rel="stylesheet" href="scene-transition.css">
+  <script src="scene-transition.js"></script>
 </head>
 <body>
   <main>
@@ -108,11 +110,11 @@
       </div>
       <button id="motion" type="button">Pause animation</button>
     </header>
-    <div class="view">
+    <div class="view" data-scene="atlas">
       <canvas id="city" width="768" height="488" role="img" aria-label="Bird’s-eye pixel art of New Eden. A dense green city and circular railway surround a tall central tower. An engineered canal connects two waterworks and runs between the southern neighborhoods, crossed by bridges. Desert dunes surround the city.">
         New Eden panorama. The Canal Quarter can be viewed from street level.
       </canvas>
-      <a class="quarter" href="example.html">Canal Quarter ↗</a>
+      <a class="quarter" href="example.html" data-scene-link>Canal Quarter ↗</a>
     </div>
     <footer>
       <div class="key" aria-label="Map legend">
