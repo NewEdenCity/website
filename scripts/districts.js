@@ -9,7 +9,7 @@ const districts = [
       'A gold clock crowns City Hall above a palm-lined square. Sun banners hang on either side of the council chamber, reflected in a long pool.',
     view: 'Looking northeast',
     detail:
-      'The public galleries open onto the shaded arcades. The clock keeps New Eden time, even when you preview a different light.',
+      'The public galleries open onto the shaded arcades. The clock keeps New Eden time, even when you preview a different light. After dark the halls sleep, and only the mayor’s office keeps a light on.',
   },
   {
     id: 'heart',

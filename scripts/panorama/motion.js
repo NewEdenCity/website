@@ -86,14 +86,22 @@
       const w = Math.round(Math.sqrt(529 - j * j));
       paintBox(ctx, 320 - w, 150 + j, w * 2 + 1, 1, '#ffde87');
     }
-    for (const x of [115, 320, 525]) {
-      paintGlow(ctx, x, 225, 38, '#ffad4899');
-      for (let i = -1; i <= 1; i++) paintBox(ctx, x + i * 5, 226, 2, 16, '#ffcd79');
+    // Sample the upper arch of the right tower after the palms and trim are painted.
+    const officeX = 525;
+    ctx.save();
+    ctx.beginPath();
+    for (let y = 151; y < 191; y++) {
+      for (let x = officeX - 12; x <= officeX + 12; x++) {
+        const i = (y * 640 + x) * 4;
+        const r = basePixels[i], g = basePixels[i + 1], b = basePixels[i + 2];
+        if ((r === 22 && g === 63 && b === 75) || (r === 54 && g === 120 && b === 121))
+          ctx.rect(x, y, 1, 1);
+      }
     }
-    for (const x of [164, 198, 232, 408, 442, 476]) {
-      paintGlow(ctx, x, 187, 17, '#ffab5577');
-      for (let i = -1; i <= 1; i++) paintBox(ctx, x + i * 5, 188, 2, 10, '#ffdc8a');
-    }
+    ctx.clip();
+    paintGlow(ctx, officeX, 170, 20, '#ffab5577');
+    for (let i = -1; i <= 1; i++) paintBox(ctx, officeX + i * 5, 167, 2, 20, '#ffdc8a');
+    ctx.restore();
   }
 
   function train(t) {
@@ -431,7 +439,7 @@
     if (darkMode()) {
       // Street lamps are below the stars and behind the moving reflections.
       paintStreetLights(background.getContext('2d'));
-      if (district === 'city-hall') hallLights ??= lampLayer(263, paintHallLights);
+      if (district === 'city-hall') hallLights ??= lampLayer(230, paintHallLights);
       else roofLights ??= lampLayer(250, paintRoofLights);
     }
     draw(time);
