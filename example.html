@@ -299,10 +299,15 @@
   border-block: 2px solid #bec5a8;
   box-shadow: 0 2px #202f32;
 }
+.railway::after {
+  content: ""; position: absolute; inset: auto auto 0 50%;
+  width: min(64%, 420px); height: 24%; transform: translateX(-50%);
+  background: #979779; border-top: 2px solid #e6c989;
+}
 .train {
   position: absolute; z-index: 4; left: 0; bottom: 4%;
   display: flex; align-items: flex-end; gap: 3px; width: max-content;
-  animation: rail-pass 16s linear -5s infinite;
+  animation: rail-pass 24s linear -3s infinite;
 }
 .train-car {
   position: relative; width: clamp(32px, 8vw, 94px);
@@ -344,8 +349,15 @@
   clip-path: polygon(37% 0,63% 0,63% 37%,100% 37%,100% 63%,63% 63%,63% 100%,37% 100%,37% 63%,0 63%,0 37%,37% 37%);
 }
 @keyframes rail-pass {
-  from { transform: translateX(calc(-100% - 8px)); }
-  to { transform: translateX(100vw); }
+  0% {
+    left: 0; transform: translateX(calc(-100% - 8px));
+    animation-timing-function: cubic-bezier(.15, .55, .55, 1);
+  }
+  34%, 49% {
+    left: 50%; transform: translateX(-50%);
+    animation-timing-function: cubic-bezier(.45, 0, .6, .48);
+  }
+  88%, 100% { left: 100%; transform: translateX(8px); }
 }
 .label{position:absolute;left:16px;top:14px;color:#dce7ff88;font-size:10px;letter-spacing:.14em}.caption{display:flex;justify-content:space-between;margin-top:10px;color:#818bad;font-size:10px;letter-spacing:.08em}.dot{display:inline-block;width:7px;height:7px;margin-right:7px;background:#70e7c2;border-radius:50%;box-shadow:0 0 8px #70e7c2}
 @keyframes fly {
@@ -359,6 +371,7 @@
 @keyframes flap-right { from { transform: rotate(-30deg); } to { transform: rotate(20deg); } }
 @media (prefers-reduced-motion: reduce) {
   .screen *, .screen *::before, .screen *::after { animation-play-state: paused !important; }
+  .train { animation-delay: -10s; }
 }
 @keyframes sway{to{transform:rotate(8deg)}}@keyframes twinkle{to{opacity:.35}}@keyframes cloud{to{transform:translateX(1450px)}}@keyframes reflection{to{transform:translateX(-40px)}}@media(max-width:600px){.frame{padding:9px}.top{font-size:9px}.city{gap:1%;padding:0 1%}.caption{font-size:8px}}
 .top .overview{color:inherit;text-underline-offset:3px}.top .overview:focus-visible{outline:2px solid #f4d879;outline-offset:3px}

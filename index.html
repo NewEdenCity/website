@@ -135,6 +135,11 @@
     const hub = [384, 240];
     const fullTurn = Math.PI * 2;
     const railRadius = 238;
+    const stations = [
+      { angle: 1.15, wait: 3.2, travel: 17 },
+      { angle: 4.12, wait: 2.4, travel: 19 },
+    ];
+    const railPeriod = stations.reduce((total, station) => total + station.wait + station.travel, 0);
     const bridges = [214, 297, 382, 480, 554];
     const canal = [
       [111, 274], [148, 278], [186, 293], [228, 308], [269, 322],
@@ -358,6 +363,14 @@
       for (let i = 0; i < 160; i++) {
         const [x, y] = polar(fullTurn * i / 160, railRadius);
         rect(ground, x, y, 2, 1, '#8a978c');
+      }
+
+      for (const { angle } of stations) {
+        const platform = Array.from({ length: 12 }, (_, i) =>
+          polar(angle - .31 + i * .032, railRadius + 9));
+        line(ground, platform, 7, '#4e685b');
+        line(ground, platform, 5, '#d0bf98');
+        line(ground, platform, 1, '#f4d18c');
       }
 
       for (const x of bridges) {
@@ -781,6 +794,27 @@
       g.restore();
     }
 
+    function trainPosition(time) {
+      let remaining = time % railPeriod;
+      for (const [i, station] of stations.entries()) {
+        if (remaining < station.wait) return station.angle;
+        remaining -= station.wait;
+        if (remaining < station.travel) {
+          const nextAngle = stations[i + 1]?.angle ?? stations[0].angle + fullTurn;
+          const progress = remaining / station.travel;
+          const ramp = .16;
+          // Integrate a steady cruise speed with linear acceleration and braking.
+          const rampDistance = step => step * step / (2 * ramp * (1 - ramp));
+          let distance = (progress - ramp / 2) / (1 - ramp);
+          if (progress < ramp) distance = rampDistance(progress);
+          if (progress > 1 - ramp) distance = 1 - rampDistance(1 - progress);
+          return station.angle + (nextAngle - station.angle) * distance;
+        }
+        remaining -= station.travel;
+      }
+      return stations[0].angle;
+    }
+
     function drawTrain(g, x, y, angle, compression, front) {
       g.save();
       g.translate(Math.round(x), Math.round(y));
@@ -839,8 +873,9 @@
         if (Math.abs(urbanRadius(x, y + lane) - railRadius) < 6) continue;
         actors.push({ y: y + lane, paint: () => drawFerry(ctx, x, y + lane, slope + facing, large) });
       }
+      const leadAngle = trainPosition(time);
       for (let car = 0; car < 4; car++) {
-        const angle = 1.05 + time * .18 - car * .082;
+        const angle = leadAngle - car * .082;
         const [x, y] = polar(angle, railRadius);
         const dx = -Math.sin(angle);
         const dy = .55 * Math.cos(angle);
