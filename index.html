@@ -111,15 +111,16 @@
       <button id="motion" type="button">Pause animation</button>
     </header>
     <div class="view" data-scene="atlas">
-      <canvas id="city" width="768" height="488" role="img" aria-label="Bird’s-eye pixel art of New Eden. A dense green city and circular railway surround a tall central tower. An engineered canal connects two waterworks and runs between the southern neighborhoods, crossed by bridges. Desert dunes surround the city.">
+      <canvas id="city" width="768" height="488" role="img" aria-label="Bird’s-eye pixel art of New Eden. A central power tower anchors the business and manufacturing district. Dense apartment rings surround the core. Beyond the engineered canal, garden villas line the outer edge. Desert dunes surround the city.">
         New Eden panorama. The Canal Quarter can be viewed from street level.
       </canvas>
       <a class="quarter" href="example.html" data-scene-link>Canal Quarter ↗</a>
     </div>
     <footer>
       <div class="key" aria-label="Map legend">
-        <span style="--mark:#c8a373">Desert</span>
-        <span style="--mark:#86a15e">Irrigated districts</span>
+        <span style="--mark:#e3c179">Power and business core</span>
+        <span style="--mark:#81aeaa">Apartment rings</span>
+        <span style="--mark:#cc8b77">Outer villas</span>
         <span style="--mark:#4a9495">Engineered canal</span>
       </div>
     </footer>
@@ -373,20 +374,29 @@
         rect(ground, x - 6, y + 7, 14, 1, '#ead3a0');
       }
 
-      // The civic gardens wrap the tower and its greenhouse wings.
-      oval(ground, ...hub, 81, 44, '#557459');
-      oval(ground, ...hub, 76, 41, '#9ca775');
+      // Conduits run from the tower's utility court to the industrial wings.
+      oval(ground, ...hub, 82, 44, '#4f6860');
+      oval(ground, ...hub, 77, 41, '#b8af89');
       oval(ground, ...hub, 74, 40, '#ded1a4', 2);
-      oval(ground, ...hub, 54, 29, '#6e9364');
-      oval(ground, ...hub, 46, 24, '#d0c49b', 3);
-      oval(ground, ...hub, 37, 19, '#446f6c');
-      oval(ground, ...hub, 32, 15, '#72a598', 2);
-      for (const [x, y] of [[319, 232], [328, 250], [435, 231], [427, 253]]) {
+      for (const [direction, end] of [[-1, 287], [1, 484]]) {
+        for (let i = 0; i < 3; i++) {
+          const y = hub[1] - 8 + i * 7;
+          const points = [[hub[0] + direction * 24, y], [hub[0] + direction * 48, y], [hub[0] + direction * 57, y + 5], [end, y + 5]];
+          line(ground, points, 3, '#4e685e');
+          line(ground, points, 1, i === 1 ? '#a4d3b3' : '#e5ca87');
+        }
+      }
+      oval(ground, ...hub, 46, 26, '#466963');
+      oval(ground, ...hub, 45, 25, '#ddc990', 2);
+      oval(ground, ...hub, 36, 20, '#35585a', 2);
+      oval(ground, ...hub, 32, 16, '#6d9691', 1);
+      for (const [x, y] of [[320, 218], [331, 255], [431, 217], [425, 258]]) {
         panel(ground, x, y, 15, 7);
       }
-      for (let i = 0; i < 16; i++) {
-        const [x, y] = polar(i / 16 * fullTurn, i % 2 ? 60 : 68);
-        tree(ground, x, y, 5, i % 3 === 0);
+      for (const [x, y] of [[349, 252], [354, 260], [417, 252], [412, 260]]) {
+        oval(ground, x, y + 2, 5, 3, '#577971');
+        oval(ground, x, y, 5, 3, '#c2c7a6');
+        oval(ground, x, y, 3, 1, '#7ea7a0');
       }
 
       for (let x = 124; x <= 631; x += 8) {
@@ -403,54 +413,82 @@
       }
     }
 
-    function populateCity() {
-      const rings = [
-        { radius: 116, count: 21, height: 45, base: 22 },
-        { radius: 164, count: 32, height: 43, base: 20 },
-        { radius: 216, count: 37, height: 26, base: 16 },
-        { radius: 274, count: 47, height: 21, base: 11 },
-        { radius: 310, count: 46, height: 12, base: 8 },
-      ];
-      for (const ring of rings) {
-        for (let i = 0; i < ring.count; i++) {
-          const angle = fullTurn * (i + .43) / ring.count;
-          if (Math.abs(Math.sin(angle * 6)) < .24) continue;
-          const [x, y] = polar(angle, ring.radius + (random() - .5) * 11);
-          const waterline = canalY(x);
-          const nearWater = x > 90 && x < 673;
-          if (nearWater && Math.abs(y - waterline) < 20) continue;
-          if (x < 140 && y > 192 && y < 290) continue;
-          if (x > 628 && y > 213 && y < 286) continue;
-          if (x > 619 && y > 332 && y < 367) continue;
-          if (x < 111 && y > 320 && y < 357) continue;
-          if (y < 132 && x > 211 && x < 274) continue;
-          if (y < 183 && x > 578 && x < 639) continue;
-          if (y < 179 && x > 133 && x < 198) continue;
-          if (ring.radius >= 274 && i % 9 === 0) continue;
+    function acrossCanal(x, y) {
+      return x >= canal[0][0] && x <= canal.at(-1)[0] && y > canalY(x);
+    }
 
-          let tall = ring.base + Math.floor(random() * ring.height);
-          if (nearWater && y > waterline && y < waterline + 60) {
-            tall = Math.min(tall, Math.floor(y - waterline - 12));
-          }
-          if (tall < 8) continue;
-          const form = ring.radius < 180 && random() < .28 ? 'glass' : random() < .54 ? 'terraced' : 'courtyard';
-          const w = 12 + Math.floor(random() * (ring.radius < 215 ? 12 : 9));
-          const depth = 5 + Math.floor(random() * 5);
-          buildings.push({ x, y, w, depth, tall, form, palette: Math.floor(random() * 4) });
+    function buildPowerAndBusinessCore() {
+      for (const [x, y, w, depth, tall] of [
+        [287, 224, 29, 11, 12], [294, 245, 24, 10, 15], [316, 258, 22, 10, 10],
+        [466, 221, 26, 10, 11], [482, 242, 25, 12, 14], [455, 261, 24, 11, 12],
+      ]) {
+        buildings.push({ x, y, w, depth, tall, form: 'factory', palette: 6 });
+      }
+      for (const [radius, count] of [[104, 22], [127, 28]]) {
+        for (let i = 0; i < count; i++) {
+          const angle = fullTurn * (i + .45) / count;
+          if (Math.abs(Math.sin(angle)) < .42 || Math.abs(Math.cos(angle)) < .13) continue;
+          const [x, y] = polar(angle, radius);
+          const north = y < hub[1];
+          const w = 12 + Math.floor(random() * 8);
+          const depth = 6 + Math.floor(random() * 4);
+          const tall = (north ? 33 : 20) + Math.floor(random() * (north ? 33 : 15));
+          if (buildings.some(block => Math.abs(block.x - x) < (block.w + w) * .44 && Math.abs(block.y - y) < 9)) continue;
+          buildings.push({ x, y, w, depth, tall, form: 'glass', palette: i % 4 === 0 ? 6 : 3 + i % 3 });
+        }
+      }
+    }
+
+    function buildApartmentDistricts() {
+      const rings = [
+        { radius: 151, count: 48, base: 23, range: 24 },
+        { radius: 176, count: 57, base: 19, range: 24 },
+        { radius: 210, count: 68, base: 16, range: 24 },
+        { radius: 225, count: 76, base: 14, range: 18 },
+        { radius: 270, count: 86, base: 13, range: 16 },
+        { radius: 283, count: 88, base: 11, range: 15 },
+        { radius: 307, count: 92, base: 10, range: 13 },
+        { radius: 323, count: 96, base: 9, range: 12 },
+      ];
+      const reserves = [
+        [105, 224, 39, 20], [168, 170, 34, 17], [241, 130, 32, 15],
+        [612, 170, 34, 16], [689, 236, 27, 21], [663, 352, 36, 21], [80, 340, 26, 19],
+        [111, 274, 33, 23], [651, 267, 32, 26],
+      ];
+      for (const [ringIndex, ring] of rings.entries()) {
+        for (let i = 0; i < ring.count; i++) {
+          const offset = ringIndex % 2 ? .72 : .34;
+          const angle = fullTurn * (i + offset) / ring.count;
+          if (Math.abs(Math.sin(angle * 6)) < .13) continue;
+          const [x, y] = polar(angle, ring.radius + (random() - .5) * 7);
+          const canalMargin = 15 + Math.abs(x - 384) / 270;
+          if (y < 102 || acrossCanal(x, y) || (x >= 97 && x <= 670 && Math.abs(y - canalY(x)) < canalMargin)) continue;
+          if (y > 293 && (x < 111 || x > 652)) continue;
+          if (reserves.some(([cx, cy, dx, dy]) => Math.abs(cx - x) < dx && Math.abs(cy - y) < dy)) continue;
+          const w = (ringIndex < 3 ? 12 : 9) + Math.floor(random() * 7);
+          const depth = 5 + Math.floor(random() * 4);
+          const tall = ring.base + Math.floor(random() * ring.range);
+          if (buildings.some(block => Math.abs(block.x - x) < (block.w + w) * .43 && Math.abs(block.y - y) < (block.depth + depth) * .42)) continue;
+          const form = w > 12 && i % 5 !== 0 ? 'terraced' : 'courtyard';
+          const palette = (i + ringIndex * 3 + Math.floor(angle * 2)) % materials.length;
+          buildings.push({ x, y, w, depth, tall, form, palette });
         }
       }
 
-      // Dedicated low buildings keep both banks visible through Canal Quarter.
-      for (const [x, y, w, tall] of [
-        [238, 290, 22, 14], [264, 294, 21, 17], [302, 307, 23, 16],
-        [335, 309, 22, 19], [408, 309, 23, 18], [441, 304, 21, 15],
-        [508, 286, 21, 13], [234, 352, 19, 13], [272, 364, 22, 16],
-        [325, 376, 20, 17], [358, 382, 22, 19], [423, 378, 23, 17],
-        [465, 368, 21, 18], [523, 346, 21, 14], [591, 323, 20, 15],
-      ]) {
-        if (buildings.some(block => Math.abs(block.x - x) < 13 && Math.abs(block.y - y) < 10)) continue;
-        buildings.push({ x, y, w, tall, depth: 8, form: 'terraced', palette: 0 });
+      // Low apartment blocks on the city side preserve a view of the canal.
+      for (let x = 174; x <= 600; x += 16) {
+        const y = canalY(x) - 19 - (x % 3) * 2;
+        if (bridges.some(bridge => Math.abs(bridge - x) < 8)) continue;
+        if (Math.abs(urbanRadius(x, y) - railRadius) < 9) continue;
+        if (buildings.some(block => Math.abs(block.x - x) < 14 && Math.abs(block.y - y) < 7)) continue;
+        const palette = Math.floor(x / 16) % materials.length;
+        buildings.push({ x, y, w: 14, depth: 6, tall: 12 + x % 9, form: 'terraced', palette });
       }
+    }
+
+    function populateCity() {
+      buildPowerAndBusinessCore();
+      buildApartmentDistricts();
 
       for (let i = 0; i < 1550; i++) {
         const x = 33 + random() * 700;
@@ -466,6 +504,9 @@
         tree(ground, x, y, 4 + Math.floor(random() * 5), i % 9 === 0);
       }
 
+    }
+
+    function drawBuildingShadows() {
       for (const block of buildings) {
         const { x, y, w, tall, depth } = block;
         oval(ground, x, y, w * .67, depth * .88, '#adab7c');
@@ -474,11 +515,65 @@
     }
 
     const materials = [
-      { wall: '#ccbc96', side: '#667f75', glass: '#4d7975', trim: '#f0d7a8', roof: '#a3b377' },
-      { wall: '#b3c2a8', side: '#5d7e78', glass: '#417675', trim: '#dedab2', roof: '#8fa96e' },
-      { wall: '#aca992', side: '#607971', glass: '#436c72', trim: '#decea4', roof: '#b2bd85' },
-      { wall: '#c4ae8c', side: '#757867', glass: '#5a7c73', trim: '#eed2a2', roof: '#97ad71' },
+      { wall: '#bc705c', side: '#72574e', glass: '#544f57', trim: '#f5d6ab', roof: '#9da574' },
+      { wall: '#9ebe98', side: '#557d70', glass: '#3e6968', trim: '#ebe4bd', roof: '#8fa96e' },
+      { wall: '#d6a461', side: '#94794f', glass: '#596367', trim: '#f5deaa', roof: '#aeba78' },
+      { wall: '#698caa', side: '#435f76', glass: '#304c66', trim: '#e5ddd1', roof: '#92a77d' },
+      { wall: '#b28fa4', side: '#775c73', glass: '#5d546b', trim: '#ead7bf', roof: '#a3b780' },
+      { wall: '#67a69c', side: '#436f6d', glass: '#355f66', trim: '#d7e5bb', roof: '#9cb47b' },
+      { wall: '#ded0a9', side: '#8e8a70', glass: '#537271', trim: '#f4e3ba', roof: '#adc182' },
+      { wall: '#d18778', side: '#895f5c', glass: '#66566a', trim: '#ffe0b9', roof: '#9dba7f' },
     ];
+
+    function planter(g, x, y, w, variant, trail = 0) {
+      rect(g, x, y, w, 2, '#705d43');
+      rect(g, x, y - 2, w, 2, '#426b47');
+      for (let stem = 0; stem < w; stem += 3) {
+        const canopy = (stem + variant) % 4;
+        rect(g, x + stem, y - 2 - canopy, Math.min(3, w - stem), 2 + canopy, canopy > 1 ? '#618e50' : '#81a858');
+        rect(g, x + stem, y - 2 - canopy, 1, 1, '#b7cc79');
+        if ((stem + variant) % 5 < 2) {
+          rect(g, x + stem + 1, y - 2 - canopy, 1, 1, variant % 2 ? '#eea6a7' : '#ffd384');
+        }
+      }
+      if (trail) {
+        const vine = x + variant % w;
+        rect(g, vine, y + 1, 1, trail, '#4d814e');
+        for (let row = 1; row < trail; row += 2) {
+          rect(g, vine - (row % 4 === 1 ? 1 : 0), y + row, 2, 1, '#9abc6a');
+        }
+      }
+    }
+
+    function drawVillaRoof(g, x, top, w, depth, material, palette) {
+      const ridge = [Math.round(x + w * .5), top - 4];
+      const peak = [ridge[0] + depth, ridge[1] - depth];
+      const tile = ['#9a584b', '#60736b', '#a96f4d', '#536c83'][palette % 4];
+      poly(g, [ridge, peak, [x + w + depth + 1, top - depth], [x + w + 1, top]], tile);
+      poly(g, [[x - 1, top], ridge, [x + w + 1, top]], material.wall);
+      line(g, [[x - 1, top], ridge, [x + w + 1, top]], 1, material.trim);
+      rect(g, ridge[0], top - 2, 1, 1, material.glass);
+      rect(g, x + Math.round(w * .5) + depth + 1, top - depth - 3, 2, 4, '#a18267');
+    }
+
+    function drawFactoryRoof(g, x, top, w, depth, lit) {
+      const bayWidth = Math.floor((w - 2) / 3);
+      for (let bay = 0; bay < 3; bay++) {
+        const start = x + 1 + bay * bayWidth;
+        poly(g, [[start, top - 1], [start + bayWidth - 2, top - 5], [start + bayWidth + depth - 2, top - depth - 5], [start + depth, top - depth - 1]], '#78999c');
+        poly(g, [[start + bayWidth - 2, top - 5], [start + bayWidth + depth - 2, top - depth - 5], [start + bayWidth + depth, top - depth - 1], [start + bayWidth, top - 1]], '#486c78');
+        line(g, [[start, top - 1], [start + bayWidth - 2, top - 5]], 1, '#e1d7ad');
+      }
+      const stackX = x + w + depth - 5;
+      rect(g, stackX, top - depth - 10, 4, 9, '#75867f');
+      rect(g, stackX, top - depth - 10, 2, 9, '#c2c2a1');
+      rect(g, stackX - 1, top - depth - 11, 6, 2, '#4b6964');
+      rect(g, x + 2, top + 5, w - 4, 3, '#4b716e');
+      for (let position = 4; position < w - 2; position += 4) {
+        rect(g, x + position, top + 5, 1, 2, '#e0cf97');
+      }
+      planter(g, x + 1, top - 1, Math.min(7, w - 2), lit, 3);
+    }
 
     function tier(g, x, bottom, w, tall, depth, material, glass, lit) {
       const top = bottom - tall;
@@ -506,10 +601,10 @@
     function drawBlock(block) {
       const { x, y, w, depth, tall, form, palette } = block;
       const material = materials[palette];
-      const sprite = makeCanvas(w + depth + 12, tall + depth + 19);
+      const sprite = makeCanvas(w + depth + 12, tall + depth + 25);
       const g = sprite.getContext('2d');
       const left = 5;
-      const base = tall + depth + 8;
+      const base = tall + depth + 14;
       const lit = Math.round(x + y);
       let top;
       let roofWidth = w;
@@ -521,26 +616,39 @@
         roofLeft = left + 3;
         roofWidth = w - 5;
         top = tier(g, roofLeft, terrace - 1, roofWidth, tall - lower, depth - 1, material, false, lit);
-        for (let col = 1; col < w - 1; col += 4) {
-          const y = terrace - 2 - (col === 1 ? 2 : 0);
-          rect(g, left + col, y, 3, 2, '#4d7b4e');
-          rect(g, left + col, y - 1, 2, 1, '#9bbb6f');
-        }
-        rect(g, left + 1, terrace + 1, 2, Math.min(lower - 2, 6), '#6a945c');
+        planter(g, left + 1, terrace - 1, w - 1, lit, Math.min(lower - 2, 5 + lit % 5));
+        if (w >= 18) tree(g, left + w - 3, terrace - 2, 5 + palette % 2);
       } else {
         top = tier(g, left, base, w, tall, depth, material, form === 'glass', lit);
         if (form === 'glass') {
-          rect(g, left + 2, top + 2, 1, tall - 3, '#d6d5aa');
-          rect(g, left + w - 3, top + 2, 1, tall - 3, '#c7d0ac');
+          rect(g, left + 2, top + 2, 1, tall - 3, material.trim);
+          rect(g, left + w - 3, top + 2, 1, tall - 3, material.trim);
         }
       }
 
-      if (form === 'courtyard' && w > 15) {
-        rect(g, roofLeft + 6, top - depth + 1, roofWidth - 8, 4, '#607f58');
-        for (let i = 0; i < 3; i++) tree(g, roofLeft + 8 + i * 3, top - 1, 3);
+      if (form === 'villa') {
+        drawVillaRoof(g, left, top, w, depth, material, palette);
+        planter(g, left + 1, top + 5, 4, lit);
+      } else if (form === 'factory') {
+        drawFactoryRoof(g, left, top, w, depth, lit);
       } else {
-        panel(g, roofLeft + depth - 1, top - depth + 1, Math.max(6, roofWidth - 4), 4);
-        rect(g, roofLeft + 2, top - 2, 2, 2, '#d0bf94');
+        const gardenWidth = Math.max(5, Math.floor(roofWidth * .4));
+        const panelWidth = Math.max(5, roofWidth - gardenWidth - 1);
+        planter(g, roofLeft + 1, top - 1, gardenWidth, lit, Math.min(tall - 2, 4 + lit % 5));
+        if (form !== 'courtyard' || palette % 2 === 0) {
+          panel(g, roofLeft + depth + gardenWidth - 1, top - depth + 1, panelWidth, 4);
+        }
+        if (form === 'courtyard' || w >= 19) {
+          tree(g, roofLeft + gardenWidth + 2, top - 1, 5 + palette % 2, form === 'courtyard' && palette % 3 === 0);
+        }
+      }
+
+      if (tall > 25) {
+        for (let floor = top + 10; floor < base - 7; floor += 12) {
+          const setback = floor % 3 === 0 ? 1 : 2;
+          planter(g, left + w - 6, floor + setback, 6, lit + floor, 4 + palette % 3);
+          if (w > 17 && floor % 2 === 0) planter(g, left + 1, floor + setback, 4, lit + floor + 1, 3);
+        }
       }
       if (form === 'glass' && tall > 36 && palette % 2 === 0) {
         rect(g, roofLeft + depth + 3, top - depth - 4, 1, 5, '#d3cca4');
@@ -569,25 +677,50 @@
       rect(g, 32, 17, 24, 2, '#fff0b8');
       rect(g, 43, 8, 2, 10, '#cbd2b0');
       rect(g, 43, 7, 2, 2, '#ecb086');
+      // The central riser and stepped equipment collars identify the power tower.
+      line(g, [[42, 33], [42, 133], [40, 154], [37, 178]], 2, '#97e0c3');
+      for (const [x, y, w] of [[31, 92, 26], [30, 133, 31], [24, 158, 44]]) {
+        rect(g, x, y, w, 4, '#3e6968');
+        rect(g, x, y, w, 1, '#c2ce9f');
+        for (let bay = 2; bay < w - 1; bay += 4) rect(g, x + bay, y + 2, 2, 1, '#e8d18c');
+      }
       poly(g, [[13, 188], [34, 195], [62, 193], [78, 186], [78, 191], [63, 198], [34, 201], [13, 193]], '#a2a885');
       line(g, [[13, 188], [34, 195], [62, 193], [78, 186]], 1, '#f2dcb0');
+      for (const [x, y, w] of [[24, 173, 9], [59, 173, 10], [29, 151, 7], [53, 151, 9], [17, 187, 14], [58, 187, 14]]) {
+        planter(g, x, y, w, x + y, 4);
+      }
       return { y: 244, image, x: 340, top: 43 };
     }
 
-    function buildOuterNeighborhoods() {
-      const blocks = [
-        [[166, 376], [179, 392], [194, 410], [215, 421]],
-        [[265, 400], [283, 414], [326, 431], [351, 437]],
-        [[420, 422], [446, 428], [475, 423], [497, 413]],
-        [[544, 406], [565, 401], [588, 388], [611, 379]],
+    function buildVillaDistrict() {
+      const lanes = [
+        { from: 133, to: 634, offset: 45 },
+        { from: 145, to: 618, offset: 67 },
+        { from: 167, to: 590, offset: 88 },
+        { from: 219, to: 549, offset: 110 },
+        { from: 292, to: 477, offset: 117 },
       ];
-      for (const row of blocks) {
-        line(ground, row.map(([x, y]) => [x - 5, y + 6]), 8, '#5d7857');
-        line(ground, row.map(([x, y]) => [x - 5, y + 6]), 5, '#b8af86');
-        for (const [x, y] of row) {
-          tree(ground, x - 13, y, 7);
-          tree(ground, x + 12, y + 7, 6);
-          buildings.push({ x, y, w: 17, depth: 7, tall: 10 + Math.floor(random() * 9), form: 'terraced', palette: 2 });
+      for (const [row, lane] of lanes.entries()) {
+        const path = [];
+        for (let x = lane.from; x <= lane.to; x += 10) {
+          const y = canalY(x) + lane.offset - Math.abs(x - 384) * .055 + (row === 4 ? 4 : 0);
+          if (y > 455) continue;
+          path.push([x, y + 5]);
+        }
+        line(ground, path, 6, '#526f55');
+        line(ground, path, 3, '#b7af88');
+        for (let x = lane.from + 8 + (row % 2) * 6; x <= lane.to - 7; x += 18) {
+          const y = canalY(x) + lane.offset - Math.abs(x - 384) * .055 + (row === 4 ? 4 : 0);
+          if (y > 450 || Math.abs(urbanRadius(x, y) - railRadius) < 12) continue;
+          if (bridges.some(bridge => Math.abs(bridge - x) < 8)) continue;
+          if (buildings.some(block => Math.abs(block.x - x) < 12 && Math.abs(block.y - y) < 9)) continue;
+          rect(ground, x - 8, y - 6, 16, 10, '#c5c194');
+          rect(ground, x - 7, y - 5, 14, 8, '#74995d');
+          rect(ground, x - 5, y + 2, 8, 1, '#e0cf9d');
+          if (Math.round(x) % 4 < 2) rect(ground, x + 3, y - 4, 3, 4, '#73aea0');
+          tree(ground, x - 7, y - 1, 5, row % 2 === 0);
+          const palette = (row + Math.floor(x / 14)) % materials.length;
+          buildings.push({ x, y, w: 9 + Math.floor(random() * 4), depth: 4, tall: 6 + Math.floor(random() * 5), form: 'villa', palette });
         }
       }
     }
@@ -603,8 +736,9 @@
     drawDesert();
     drawCityGround();
     populateCity();
-    buildOuterNeighborhoods();
+    buildVillaDistrict();
     infrastructure();
+    drawBuildingShadows();
 
     const skyline = buildings.map(drawBlock);
     skyline.push(drawTower());
