@@ -36,6 +36,18 @@ const districts = [
       'The tower is behind you here. Wind turbines mark the boundary between the gardens and the open desert.',
   },
   {
+    id: 'high-gardens-a3',
+    name: 'High Gardens A3',
+    x: 31.12,
+    y: 27.5,
+    heading: 'A neighborhood in one building',
+    description:
+      'Twin glass lifts climb past five tiers of penthouse gardens. A broad tree shades the roof, high above the neighboring apartment blocks.',
+    view: 'Looking north from an elevated gallery',
+    detail:
+      'The skybridge meets the tower at the arcade below the penthouses. From here the lower floors disappear beneath the gallery.',
+  },
+  {
     id: 'south-bank',
     name: 'South Bank',
     x: 46,

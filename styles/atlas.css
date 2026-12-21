@@ -132,6 +132,16 @@ html[data-travel] .pin {
 .pin[data-scene-link='heart'] span {
   bottom: calc(100% + 6px);
 }
+.pin[data-scene-link='high-gardens-a3'] {
+  width: 13%;
+  height: 22%;
+}
+.pin[data-scene-link='high-gardens-a3']::before {
+  inset: 0;
+}
+.pin[data-scene-link='high-gardens-a3'] span {
+  bottom: calc(100% + 4px);
+}
 .pin[data-scene-link='east-marina'] {
   width: 11%;
   height: 10%;

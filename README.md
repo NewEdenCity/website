@@ -9,6 +9,7 @@ Open [index.html](index.html) directly in a modern browser. No build, server, or
 | [City Hall](city-hall.html) | Council Square, the clock tower and reflecting pool |
 | [City Heart](heart.html) | The tower base, turbine court and fountain |
 | [West Gardens](gardens.html) | Glasshouses facing the western dunes |
+| [High Gardens A3](high-gardens-a3.html) | A gallery facing the tower’s glass lifts, skybridge and five tiers of penthouse gardens |
 | [South Bank](south-bank.html) | The original panorama looking north across the water |
 | [Canal Quarter](canal-quarter.html) | The market looking northwest toward the distant tower |
 | [East Marina](east-marina.html) | Houseboats moored along the eastern basin |

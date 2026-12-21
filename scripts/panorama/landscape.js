@@ -12,6 +12,7 @@ function paintLandscape(scene, district) {
     'mayors-office': 563,
     'canal-quarter': 810,
     'east-marina': 487,
+    'high-gardens-a3': 743,
     gardens: 30,
     atlas: 127,
     horizon: 127,
@@ -83,6 +84,11 @@ function paintLandscape(scene, district) {
   }
   function desert() {
     sky();
+    const high = district === 'high-gardens-a3';
+    if (high) {
+      cloud(70, 131, 77);
+      cloud(575, 122, 91);
+    }
     for (let layer = 0; layer < 3; layer++) {
       let noise = 0;
       for (let x = 0; x < 640; x++) {
@@ -91,13 +97,13 @@ function paintLandscape(scene, district) {
           12 * Math.sin(x * 0.027 + layer * 4) +
           7 * Math.cos(x * 0.067 + layer) +
           4 * Math.cos(x * 0.147);
-        const y = Math.round(122 + layer * 19 + wave(x) + noise);
+        const y = Math.round((high ? 160 : 122) + layer * 19 + wave(x) + noise);
         box(x, y, 1, 230 - y, ['#efb686', '#e39969', '#b97158'][layer]);
         const light = wave(x + 9) - wave(x);
         box(x, y, 1, Math.max(1, light + 3 + rnd(3)), ['#ffe1a0', '#ffc278', '#ed9c69'][layer]);
       }
     }
-    if (district === 'gardens' || district === 'horizon') return;
+    if (high || district === 'gardens' || district === 'horizon') return;
     for (let i = 0; i < 115; i++) {
       const x = rnd(640),
         y = 147 + rnd(59),
@@ -761,6 +767,261 @@ function paintLandscape(scene, district) {
       if (x === 28 || x === 610) garden(x - 21, 354, 42, 7);
     }
   }
+  function highGardens() {
+    const gold = '#ffeaab',
+      rust = '#a35436',
+      ink = '#392e36',
+      glass = '#163f50';
+
+    // Seen from the upper gallery, even the nearest roofs are below the dunes.
+    box(0, 223, 640, 137, '#9d7966');
+    for (let row = 0; row < 3; row++) {
+      for (let x = -20; x < 640; x += 8 + row * 8 + rnd(10)) {
+        const y = Math.round(215 + row * 35 + rnd(39) - 16 * Math.cos(x * 0.045)),
+          w = Math.round(9 + row * 9 + rnd(10));
+        block(x, y, w, 120, 6 + row * 2);
+        if (row && rnd(1) < 0.6) solar(x + 2, y - 9, w - 6);
+        if (row) tree(x + w - 5, y - 6, 3 + row * 2);
+      }
+      box(0, row ? 210 + row * 23 : 151, 640, 220, ['#ffdda284', '#ffd39b59', '#edb89920'][row]);
+    }
+
+    // Keep only distant windows still visible through the layers of haze.
+    const skyline = g.getImageData(0, 0, 640, 360).data;
+    for (const [x, y] of windows.splice(0)) {
+      const i = (y * 640 + Math.round(x)) * 4;
+      if (x >= 0 && x < 640 && (x < 140 || x > 495) && skyline[i + 1] > skyline[i]) {
+        box(x, y, 1, 1, '#438e8b');
+        windows.push([Math.round(x), y, 1, 1]);
+      }
+    }
+
+    // Both facades recede from the lift shaft toward the same horizon.
+    const corner = 352;
+    function facade(side, width, level) {
+      const apartments = level === 5,
+        top = 80 + level * 34,
+        height = apartments ? 204 : 34;
+      const shade = side > 0,
+        pitch = shade ? 9 : 13,
+        floor = apartments ? 12 : 17,
+        edge = (d, y) => Math.round(y + (167 - y) * d / (shade ? 443 : 865));
+      for (let d = 0; d < width; d++) {
+        const x = corner + side * d,
+          y = edge(d, top),
+          end = edge(d, top + height),
+          bay = d % pitch;
+        box(x, y, 1, end - y + 2, shade ? '#713d36' : '#db824a');
+        for (let h = 0; h < height; h += floor) {
+          const sill = edge(d, top + h + floor),
+            lintel = edge(d, top + h),
+            pane = sill - lintel - 5;
+          box(x, lintel, 1, sill - lintel - 2, shade ? '#142f40' : glass);
+          if (bay > 0 && bay !== Math.floor(pitch / 2)) {
+            box(x, lintel + 3, 1, pane, shade ? '#224952' : '#438e8b');
+            box(x, lintel + 3, 1, 1, shade ? '#31646a' : '#90d8bf');
+            if (bay === 2 || bay === pitch - 1)
+              box(x, lintel + 4, 1, pane - 1, shade ? '#2b5961' : '#5ab7ac');
+            const reflection = (d + Math.floor(h / 2) + top) % 31;
+            if (reflection < 6)
+              box(x, lintel + 4, 1, pane - 1, shade ? '#29616b' : '#72c7b2');
+            if (bay === (shade ? 5 : 10) && rnd(1) < 0.42)
+              windows.push([x, lintel + 4, shade ? 2 : 3, Math.min(5, pane - 1)]);
+          }
+          box(x, sill - 2, 1, 1, shade ? '#be764e' : '#ffda82');
+          box(x, sill - 1, 1, 1, shade ? '#482f35' : rust);
+        }
+        // Tall sandstone ribs tie the apartment floors together.
+        const rib = d % (pitch * 3);
+        if (rib < 5 || d >= width - 4) {
+          const trim = shade
+            ? ['#d58448', '#aa593d', '#754139', '#523237', ink]
+            : [rust, '#ed9f50', gold, '#ffce74', '#774139'];
+          box(x, y, 1, end - y, trim[rib < 5 ? rib : width - d]);
+        }
+        box(x, y, 1, apartments ? 10 : 6, '#2b192b77');
+        if (apartments) {
+          // The bridge opens onto a double-height arcade under the penthouses.
+          const base = edge(d, top + 24),
+            arch = Math.abs(bay - pitch / 2) / (pitch / 2);
+          box(x, y, 1, base - y, shade ? '#834333' : '#f1a654');
+          if (bay > 1) {
+            const apex = edge(d, top + 5 + arch ** 2 * 8);
+            box(x, apex, 1, base - apex, glass);
+            box(x, apex + 2, 1, base - apex - 4, shade ? '#224952' : '#347977');
+            if (bay === 4) {
+              box(x, base - 8, 1, 5, '#87c3a7');
+              windows.push([x, base - 8, 1, 5]);
+            }
+          }
+          box(x, base, 1, 3, rust);
+          box(x, base, 1, 1, shade ? '#de8b50' : gold);
+        }
+      }
+
+      // Projecting slabs, with a bright lip above a deep soffit.
+      for (let d = 0; d < width + 6; d++) {
+        const x = corner + side * d,
+          y = edge(d, top);
+        box(x, y, 1, 6, ink);
+        box(x, y, 1, 3, shade ? rust : '#ed9750');
+        box(x, y, 1, 1, shade ? '#ffb158' : gold);
+        if (d % pitch < 2) box(x, y + 3, 1, 3, shade ? '#623636' : rust);
+        if (d % pitch === 5) {
+          box(x, y + 4, 1, 1, '#87c3a7');
+          windows.push([x, y + 4, 1, 1]);
+        }
+      }
+      if (apartments) {
+        // Recessed balconies punctuate the longer drop beneath the gardens.
+        for (let row = 2; row < 15; row += 3) {
+          for (let d = 24 + (row % 2) * pitch * 3; d < width - 18; d += pitch * 6) {
+            for (let k = -10; k <= 10; k++) {
+              const x = corner + side * (d + k),
+                y = edge(d + k, top + row * floor);
+              box(x, y, 1, 4, ink);
+              box(x, y, 1, 1, shade ? '#d58b54' : gold);
+              if (k % 4 === 0) bush(x, y - 1, 4);
+            }
+          }
+        }
+        return;
+      }
+
+      // Small orchards and shade roofs occupy the setbacks on either side.
+      const outer = corner + side * (width - 10),
+        ground = edge(width - 10, top);
+      if (level > 0) {
+        if (level % 2 === (shade ? 0 : 1)) {
+          tree(outer, ground - 2, 9);
+          palm(outer + side * 9, ground, 30, side * 5);
+        } else {
+          for (const x of [outer - 14, outer - 2, outer + 10]) box(x, ground - 12, 1, 13, ink);
+          solar(outer - 15, ground - 11, 34);
+          palm(outer - side * 11, ground, 25, -side * 3);
+        }
+      }
+      for (let d = 15; d < width + 3; d += 5) {
+        const x = corner + side * d,
+          y = edge(d, top);
+        if (d % 40 === 25) tree(x, y - 1, 4 + rnd(4));
+        bush(x, y - 2, 4 + rnd(4));
+        if (rnd(1) < 0.38) {
+          for (let k = 0; k < 5; k++) {
+            const length = Math.floor(rnd(16) + 2);
+            box(x + k, y - 1, 1, length, pick(leaves.slice(0, 4)));
+            box(x + k, y + length - 2, 1, 2, leaves[3]);
+          }
+        }
+        for (let k = 0; k < 3; k++)
+          box(x + rnd(5), y - rnd(5), 1, 1, pick(['#ff9353', '#ffe05b', '#f78578']));
+      }
+    }
+
+    // The five tiers on the atlas are the penthouses above a much deeper tower.
+    for (const side of [-1, 1]) {
+      facade(side, side < 0 ? 205 : 135, 5);
+      for (let i = 0; i < 5; i++)
+        facade(side, side < 0 ? 106 + i * 24 : 62 + i * 18, i);
+    }
+
+    // Twin glazed lifts rise between fluted, sunlit fins.
+    box(335, 83, 35, 277, ink);
+    for (const x of [336, 363]) {
+      box(x, 82, 6, 278, rust);
+      box(x, 82, 4, 278, '#f2a04b');
+      box(x, 82, 2, 278, gold);
+    }
+    for (const x of [343, 353]) {
+      box(x, 87, 9, 273, '#125366');
+      box(x + 1, 87, 3, 273, '#2d9297');
+      box(x + 1, 87, 1, 273, '#82dfc4');
+      for (let y = 93; y < 360; y += 17) box(x, y, 9, 2, glass);
+    }
+    box(333, 78, 39, 6, rust);
+    box(333, 78, 39, 2, gold);
+    box(339, 83, 27, 5, ink);
+    disk(352, 88, 12, 12, rust);
+    disk(352, 87, 11, 11, gold);
+    disk(352, 87, 9, 9, '#126263');
+    gardenStar(g, '#ffcc53');
+
+    // The skybridge broadens toward the gallery.
+    for (let x = 0; x < 214; x++) {
+      const { y, h } = gardenBridge(x);
+      box(x, y, 1, h + 8, ink);
+      box(x, y, 1, h, '#275966');
+      box(x, y + 3, 1, h - 6, '#418987');
+      box(x, y + 2, 1, 1, '#a2dbc1');
+      box(x, y - 2, 1, 2, gold);
+      box(x, y + h, 1, 4, rust);
+      box(x, y + h, 1, 1, '#ffcc74');
+      box(x, y + h + 6, 1, 1, rust);
+      if (x % 14 === 7) {
+        box(x, y + 1, 1, 1, '#87c3a7');
+        windows.push([x, y + 1, 1, 1]);
+      }
+    }
+    box(212, 247, 8, 24, rust);
+    box(212, 247, 2, 24, gold);
+  }
+  function highGardensForeground() {
+    // The roof tree spreads across the skyline in front of passing birds.
+    palm(256, 89, 39, -7);
+    for (const [dx, dy] of [
+      [-47, 31],
+      [40, 35],
+      [-16, 49],
+      [21, 43],
+    ]) {
+      for (let i = 0; i < dy; i++) {
+        const f = i / dy,
+          x = 315 + dx * f * f,
+          w = Math.ceil(5 - 4 * f);
+        box(x - w, 80 - i, w * 2, 1, '#523532');
+        box(x - w, 80 - i, 2, 1, '#cd753d');
+      }
+    }
+    for (const [x, y, r] of [
+      [272, 46, 16], [297, 43, 21], [331, 42, 18], [357, 44, 17],
+      [286, 35, 16], [346, 33, 17], [315, 31, 24], [306, 24, 15],
+    ]) bush(x, y, r);
+    for (let j = 0; j < 42; j++) {
+      const x = 264 + rnd(103),
+        y = 31 + Math.abs(x - 315) * 0.36 - rnd(14);
+      bush(x, y, 4 + rnd(5));
+    }
+    garden(275, 82, 59, 6);
+    palm(405, 91, 33, 6);
+
+    // Keep the dust in front of the lower floors so it also softens the lit windows.
+    gradient(269, 360, ['#efb67700', '#f8bf843d']);
+
+    // People cross behind the struts and reflections of the enclosed bridge.
+    for (let x = 0; x < 214; x++) {
+      const { y, h } = gardenBridge(x);
+      box(x, y + h - 5, 1, 1, '#96dfc5');
+      if (x % 28 < 3) {
+        box(x, y, 1, h, '#482f36');
+        if (x % 28 === 0) box(x, y, 1, h, '#efac63');
+      } else if (x % 14 === 0) box(x, y, 1, h, '#163f50');
+      else if (x % 28 < 10) box(x, y + 3, 1, h - 4, '#a4f6da40');
+    }
+
+    // Closer leaves and the gallery balustrade frame the drop to the city.
+    for (let x = 458; x < 640; x++) {
+      const y = Math.round(373 - (x - 458) * 0.32);
+      box(x, y, 1, 65, '#5e3834');
+      box(x, y, 1, 3, '#efa65d');
+      box(x, y - 20, 1, 4, '#633b34');
+      box(x, y - 21, 1, 2, '#ffd781');
+      if (x % 19 < 3) box(x, y - 16, 3, 16, '#553637');
+    }
+    palm(623, 348, 132, -20);
+    palm(21, 363, 99, 14);
+    garden(0, 353, 149, 17);
+    garden(516, 354, 136, 21);
+  }
   function officeExterior() {
     g.save();
     g.translate(171, 92);
@@ -1285,6 +1546,7 @@ function paintLandscape(scene, district) {
   else if (district === 'canal-quarter') market();
   else if (district === 'city-hall') cityHall();
   else if (district === 'east-marina') marina();
+  else if (district === 'high-gardens-a3') highGardens();
   else nursery();
   const front = document.createElement('canvas');
   front.width = 640;
@@ -1294,6 +1556,7 @@ function paintLandscape(scene, district) {
   if (district === 'south-bank') foreground();
   else if (district === 'mayors-office') officeRoom();
   else if (district === 'east-marina') marinaQuay();
+  else if (district === 'high-gardens-a3') highGardensForeground();
   else if (district === 'canal-quarter') {
     paving(325);
     for (let x = 0; x < 641; x += 33) box(x, 303, 5, 25, '#613a32');
@@ -1320,6 +1583,18 @@ function paintLandscape(scene, district) {
   }
   g.putImageData(base, 0, 0);
   return { scene, front, windows, falls, rail, mills, mayor };
+}
+function gardenStar(ctx, color) {
+  ctx.fillStyle = color;
+  for (let i = -7; i <= 7; i++) {
+    const r = Math.round((7 - Math.abs(i)) ** 2 / 14);
+    ctx.fillRect(352 + i, 87 - r, 1, r * 2 + 1);
+    ctx.fillRect(352 - r, 87 + i, r * 2 + 1, 1);
+  }
+}
+// Shared by the bridge deck, the people inside and the glass in front of them.
+function gardenBridge(x) {
+  return { y: Math.round(300 - x * 0.24), h: Math.round(24 - x * 0.05) };
 }
 function paintSun(g, x, y, scale, t) {
   g.save();

@@ -22,10 +22,27 @@
   const bank = district === 'south-bank',
     canal = district === 'canal-quarter',
     marina = district === 'east-marina',
+    highGardens = district === 'high-gardens-a3',
     office = district === 'mayors-office';
   let roofLights, hallLights, mayorPortrait;
 
   function paintStreetLights(ctx) {
+    if (highGardens) {
+      paintGlow(ctx, 352, 87, 24, '#ff962e99');
+      gardenStar(ctx, '#ffe893');
+      const roof = trees.getContext('2d');
+      for (const x of [279, 302, 325]) {
+        paintGlow(roof, x, 76, 15, '#ffb33377');
+        paintBox(roof, x - 1, 76, 2, 2, '#fff0a1');
+      }
+      for (let y = 114; y < 360; y += 34) {
+        for (const x of [338, 365]) {
+          paintGlow(ctx, x, y, 7, '#ffad43ab');
+          paintBox(ctx, x - 1, y - 1, 3, 2, '#fff0a1');
+        }
+      }
+      return;
+    }
     if (marina) {
       for (const x of [148, 312, 473]) {
         paintGlow(ctx, x + 1, 207, 11, '#ffb34e88');
@@ -361,6 +378,31 @@
       }
     }
   }
+  function gardenLifts(t, dark) {
+    for (const x of [343, 353]) {
+      const travel = Math.cos(0.16 * t + (x === 343 ? 1 : 4));
+      const y = 238 + Math.round(132 * travel);
+      box(x, y, 9, 15, '#392e36');
+      box(x, y + 1, 9, 12, dark ? '#b76536' : '#eb903b');
+      box(x, y + 2, 9, 1, '#fff2aa');
+      box(x, y + 4, 9, 7, '#173d4c');
+      for (const dx of [1, 5]) box(x + dx, y + 5, 3, 5, dark ? '#ffda79' : '#7bddd1');
+      if (dark) glow(x + 4, y + 7, 11, '#ffad3559');
+    }
+    for (let i = 0; i < (CityLight.isNight ? 2 : 5); i++) {
+      const distance = (t * 8 + i * 57 + 18) % 264;
+      const x = Math.round(i % 2 ? 241 - distance : distance - 23);
+      if (x < 0 || x > 208) continue;
+      const bridge = gardenBridge(x);
+      const y = bridge.y + bridge.h - 2;
+      const step = Math.round(Math.sin(distance * 0.7));
+      box(x - 1, y - 10, 3, 3, '#352f35');
+      box(x - 1, y - 7, 3, 4, dark ? '#4a3c48' : outfits[i][0]);
+      box(x - 1, y - 3, 3, 2, '#183a45');
+      box(x + step, y - 1, 1, 2, '#183a45');
+      box(x - step, y - 1, 1, 2, '#183a45');
+    }
+  }
   function councilSquare(t, dark) {
     for (const x of [164, 476]) {
       for (let j = 0; j < 35; j++) {
@@ -447,6 +489,7 @@
         g.restore();
       }
     } else if (marina) marinaWater(t, dark);
+    else if (highGardens) gardenLifts(t, dark);
     else if (district === 'heart') fountain(t);
     else if (district === 'city-hall') councilSquare(t, dark);
     else if (district === 'gardens')
@@ -471,7 +514,7 @@
       box(hand + 6, 225, 7, 3, '#ffc375');
       box(hand + 9, 228, 5, 2, '#e58d52');
       box(hand + 10, 231, 3, 1, '#ffc081');
-    } else if (!office && dark) fireflies(t);
+    } else if (!office && !highGardens && dark) fireflies(t);
   }
   const basePixels = scene.getContext('2d').getImageData(0, 0, 640, 360).data;
   const motion = document.querySelector('#motion');
@@ -528,7 +571,7 @@
       // Street lamps are below the stars and behind the moving reflections.
       paintStreetLights(background.getContext('2d'));
       if (district === 'city-hall') hallLights ??= lampLayer(230, paintHallLights);
-      else if (!marina) roofLights ??= lampLayer(250, paintRoofLights);
+      else if (!marina && !highGardens) roofLights ??= lampLayer(250, paintRoofLights);
     }
     draw(time);
   }
