@@ -70,6 +70,19 @@ const districts = [
     detail:
       'The boats rise and fall against their mooring posts. A narrow quay connects their front doors to the rest of the city.',
   },
+  {
+    id: 'mayors-office',
+    name: 'Mayor’s Office',
+    x: 82.03,
+    y: 47.5,
+    hidden: true,
+    heading: 'The last light in City Hall',
+    description:
+      'A brass-trimmed chair sits behind a desk covered in canal plans. The city stretches out below the arched window.',
+    view: 'Inside City Hall’s right tower',
+    detail:
+      'The mayor returns at sundown to mark the canal plans. The book beside them records tomorrow’s water allotments.',
+  },
 ];
 document.addEventListener('DOMContentLoaded', () => {
   const map = document.querySelector('[data-scene="atlas"]');
@@ -87,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
       notes.querySelector('.project').append(d.detail);
       continue;
     }
+    if (d.hidden || (current === 'mayors-office' && d.id === 'city-hall')) continue;
     const link = document.createElement('a');
     link.href = d.id + '.html';
     link.dataset.sceneLink = d.id;

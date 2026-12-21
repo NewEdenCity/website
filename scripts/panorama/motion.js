@@ -2,7 +2,7 @@
   const canvas = document.querySelector('canvas'),
     g = canvas.getContext('2d');
   const district = document.body.dataset.district;
-  const { scene, front, windows, falls, rail, mills } = paintLandscape(
+  const { scene, front, windows, falls, rail, mills, mayor } = paintLandscape(
     document.createElement('canvas'),
     district,
   );
@@ -21,8 +21,9 @@
   const darkMode = () => ['night', 'sundown'].includes(CityLight.mode);
   const bank = district === 'south-bank',
     canal = district === 'canal-quarter',
-    marina = district === 'east-marina';
-  let roofLights, hallLights;
+    marina = district === 'east-marina',
+    office = district === 'mayors-office';
+  let roofLights, hallLights, mayorPortrait;
 
   function paintStreetLights(ctx) {
     if (marina) {
@@ -206,20 +207,31 @@
     }
   }
   let background, trees;
-  function grade(source) {
+  function grade(source, offsetX = 0, offsetY = 0) {
     const layer = document.createElement('canvas');
-    layer.width = 640;
-    layer.height = 360;
+    layer.width = source.width;
+    layer.height = source.height;
     const ctx = layer.getContext('2d');
     ctx.drawImage(source, 0, 0);
-    const pixels = ctx.getImageData(0, 0, 640, 360),
+    const pixels = ctx.getImageData(0, 0, source.width, source.height),
       p = pixels.data;
-    const [r, g, b] = {
+    let [r, g, b] = {
       night: [0.23, 0.37, 0.62],
       sundown: [0.65, 0.43, 0.65],
       sunset: [1.15, 0.77, 0.71],
       daylight: [1, 1, 1],
     }[CityLight.mode];
+    const indoors = office && source !== scene;
+    const lamplit = indoors && darkMode();
+    if (indoors) {
+      // The window follows city light while the room keeps its warmer indoor light.
+      r = 0.68 + r * 0.32;
+      g = 0.68 + g * 0.32;
+      b = 0.68 + b * 0.32;
+    }
+    // Grade the cropped portrait and the room in the same lamp coordinates.
+    const lampX = 260 - offsetX;
+    const lampY = 214 - offsetY;
     for (let i = 0; i < p.length; i += 4) {
       const beacon = (i / 4) % 640;
       if (
@@ -238,8 +250,14 @@
         ].includes([p[i], p[i + 1], p[i + 2]].join(','))
       )
         continue;
-      p[i] = p[i] * r;
-      p[i + 1] = p[i + 1] * g;
+      let warmth = 0;
+      if (lamplit) {
+        const dx = (i / 4) % source.width - lampX;
+        const dy = Math.floor(i / 4 / source.width) - lampY;
+        warmth = Math.max(-0.3, 1 - Math.sqrt(dx * dx + dy * dy) / 201);
+      }
+      p[i] = p[i] * (r + warmth * 0.48);
+      p[i + 1] = p[i + 1] * (g + warmth * 0.24);
       p[i + 2] = p[i + 2] * b + (1 - g) * 32;
     }
     ctx.putImageData(pixels, 0, 0);
@@ -412,7 +430,7 @@
             box(x, y, 1 + (i % 6), 1, i % 4 ? '#ffbf6244' : '#ffe895aa');
         }
       if (roofLights) g.drawImage(roofLights, 0, 0);
-      g.drawImage(CityLight.moon, 462, 29);
+      g.drawImage(CityLight.moon, office ? 117 : 462, office ? 78 : 29);
     }
     if (bank) paintSun(g, 320, 66, 1, t);
     if (canal) paintSun(g, 205, 96, 0.52, t);
@@ -436,7 +454,24 @@
     g.drawImage(trees, 0, 0);
     if (canal) walkers(t, 340);
     if (district === 'heart' || district === 'city-hall') walkers(t, 283);
-    if (dark) fireflies(t);
+    if (office && dark) {
+      g.drawImage(mayorPortrait, mayor.x, mayor.y);
+      const stroke = Math.round(Math.sin(t * 3) * 2);
+      const hand = 325 + stroke;
+      box(321, 221, 6, 10, '#f2ce86');
+      box(hand, 226, 13, 6, '#843d35');
+      box(hand + 3, 232, 8, 1, '#843d35');
+      box(hand, 224, 12, 6, '#d98150');
+      box(hand + 2, 230, 8, 1, '#d98150');
+      box(hand + 2, 222, 8, 4, '#ffb670');
+      box(hand + 1, 224, 4, 4, '#ffb670');
+      for (let i = 0; i < 17; i++)
+        box(hand + i, 219 + i, 2, 2, i < 13 ? '#292535' : '#9d4c32');
+      box(hand, 219, 3, 2, '#f6bc5d');
+      box(hand + 6, 225, 7, 3, '#ffc375');
+      box(hand + 9, 228, 5, 2, '#e58d52');
+      box(hand + 10, 231, 3, 1, '#ffc081');
+    } else if (!office && dark) fireflies(t);
   }
   const basePixels = scene.getContext('2d').getImageData(0, 0, 640, 360).data;
   const motion = document.querySelector('#motion');
@@ -459,10 +494,37 @@
     if (playing) request = requestAnimationFrame(frame);
     else cancelAnimationFrame(request);
   }
+  function lightOffice() {
+    const room = trees.getContext('2d');
+    if (darkMode()) {
+      mayorPortrait = grade(mayor.image, mayor.x, mayor.y);
+      // Light a few panes in the distant blocks, leaving the mountain slopes dark.
+      const skyline = background.getContext('2d');
+      for (let y = 148; y < 197; y++) {
+        for (let x = 73; x < 296; x += 3) {
+          const i = 4 * (y * 640 + x);
+          if (basePixels[i + 1] > basePixels[i] && (x * 17 + y * 31 + x * y) % 13 < 4)
+            paintBox(skyline, x, y, 2, 1, '#ffcb73');
+        }
+      }
+      for (const y of [106, 115, 123, 142, 155, 162]) {
+        const d = y > 141 ? 11 : 7;
+        for (const x of [171 - d, 171 + d]) paintBox(skyline, x, y, 2, 1, '#ffcf7e');
+      }
+      paintGlow(skyline, 171, 93, 10, '#ffb54166');
+      paintBox(skyline, 170, 92, 2, 2, '#ffdd83');
+      paintGlow(room, 250, 216, 80, '#ff9b303b');
+      paintGlow(room, 249, 205, 30, '#ffae3677');
+      paintBox(room, 222, 202, 54, 2, '#fff8b4');
+    }
+    paintGlow(room, 264, 237, 49, '#ffc44855');
+  }
   function relight() {
     background = grade(scene);
     trees = grade(front);
-    if (darkMode()) {
+    if (office) {
+      lightOffice();
+    } else if (darkMode()) {
       // Street lamps are below the stars and behind the moving reflections.
       paintStreetLights(background.getContext('2d'));
       if (district === 'city-hall') hallLights ??= lampLayer(230, paintHallLights);
@@ -482,6 +544,6 @@
   document.addEventListener('city-moon-change', () => draw(time));
   relight();
   toggle();
-  const view = canvas.parentElement;
+  const view = canvas.closest('[data-scene]');
   view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
 })();

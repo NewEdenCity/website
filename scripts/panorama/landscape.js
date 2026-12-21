@@ -9,6 +9,7 @@ function paintLandscape(scene, district) {
     'south-bank': 127,
     heart: 203,
     'city-hall': 319,
+    'mayors-office': 563,
     'canal-quarter': 810,
     'east-marina': 487,
     gardens: 30,
@@ -760,6 +761,506 @@ function paintLandscape(scene, district) {
       if (x === 28 || x === 610) garden(x - 21, 354, 42, 7);
     }
   }
+  function officeExterior() {
+    g.save();
+    g.translate(171, 92);
+    g.scale(0.53, 0.53);
+    g.translate(-320, -87);
+    const paneCount = windows.length;
+    tower();
+    windows.length = paneCount;
+    g.restore();
+  }
+  function officeRoom() {
+    // Layered sandstone arch and recessed window.
+    for (let y = 0; y < 270; y++) {
+      const wall = y < 90 ? '#ac6c48' : y < 175 ? '#97583e' : '#804434';
+      box(0, y, 640, 1, wall);
+      if (y >= 201) continue;
+      for (const [rim, color] of [
+        [16, '#633834'], [14, '#e99f5a'], [12, '#a35b36'], [9, '#ffc978'],
+        [6, '#734136'], [2, '#4e3030'], [0, null],
+      ]) {
+        const rise = Math.max(0, 121 - y) / (73 + rim);
+        if (rise >= 1) continue;
+        const w = Math.round((112 + rim) * Math.sqrt(1 - rise * rise));
+        if (color) box(184 - w, y, 2 * w + 1, 1, color);
+        else g.clearRect(184 - w, y, 2 * w + 1, 1);
+      }
+    }
+    for (let i = 0; i <= 16; i++) {
+      const a = i * Math.PI / 16;
+      for (let r = 9; r <= 14; r++)
+        box(184 + Math.cos(a) * (112 + r), 121 - Math.sin(a) * (73 + r), 2, 1, '#854333');
+    }
+    box(182, 49, 5, 151, '#62443e');
+    box(182, 49, 2, 151, '#e0ac6e');
+    box(72, 132, 225, 5, '#684740');
+    box(72, 132, 225, 2, '#d89960');
+    for (const x of [72, 184, 296]) {
+      disk(x, 134, 5, 5, '#744139');
+      disk(x, 133, 4, 4, '#e7aa65');
+      disk(x, 133, 2, 2, '#9f5337');
+    }
+    for (const x of [87, 190, 276]) {
+      box(x, 141, 2, 49, '#c6fff526');
+      box(x + 4, 141, 1, 29, '#c6fff522');
+    }
+    box(52, 200, 264, 13, '#59332f');
+    box(55, 203, 258, 5, '#b36b44');
+    box(50, 198, 268, 5, '#824233');
+    box(50, 198, 268, 2, '#ffd089');
+    box(72, 196, 224, 2, '#c59066');
+
+    // Panelled woodwork and the carved cornice.
+    box(0, 219, 640, 51, '#46292c');
+    for (let x = 0; x < 640; x += 38) {
+      box(x, 225, 36, 35, '#975339');
+      box(x + 1, 226, 34, 33, '#35232a');
+      box(x + 4, 229, 30, 29, '#734033');
+      box(x + 5, 230, 29, 28, '#59302d');
+    }
+    for (const y of [217, 262]) {
+      box(0, y, 640, 5, '#743a2e');
+      box(0, y, 640, 1, '#e59b56');
+    }
+    for (const x of [0, 311]) {
+      box(x, 38, x ? 329 : 103, 5, '#49253145');
+      box(x, 43, x ? 329 : 75, 4, '#4925311f');
+    }
+    box(0, 0, 640, 23, '#4b2c2d');
+    box(0, 3, 640, 16, '#754033');
+    box(0, 5, 640, 11, '#1d4947');
+    for (let x = 0; x < 640; x += 14) {
+      disk(x, 10, 4, 3, '#457369');
+      disk(x, 10, 2, 2, '#c8914f');
+      box(x + 5, 10, 5, 1, '#d79b5a');
+    }
+    box(0, 21, 640, 17, '#643329');
+    box(0, 21, 640, 7, '#c37942');
+    box(0, 21, 640, 2, '#ffd387');
+    for (let x = 0; x < 640; x += 8) box(x, 28, 4, 5, '#a45b37');
+    for (const x of [28, 321, 613]) {
+      box(x - 11, 28, 27, 235, '#49242a88');
+      box(x - 10, 28, 20, 235, '#743b31');
+      box(x - 9, 28, 13, 235, '#c47948');
+      for (let i = -7; i < 4; i += 4) {
+        box(x + i, 45, 2, 162, '#8a4636');
+        box(x + i - 1, 45, 1, 162, '#eba25c');
+      }
+      for (const y of [29, 210, 254]) {
+        box(x - 14, y, 28, 11, '#61322b');
+        box(x - 13, y, 26, 7, '#ae5a35');
+        box(x - 14, y, 28, 2, '#f4b062');
+        box(x - 11, y + 8, 22, 1, '#dc9355');
+      }
+    }
+    officeFloor();
+    officeMap();
+    officeLibrary();
+    for (const [x, y, r] of [[99, 197, 8], [124, 197, 5], [552, 79, 8],
+      [48, 302, 22], [593, 292, 19]]) officePlant(x, y, r);
+    officeChair();
+    officeDesk();
+  }
+  function officeFloor() {
+    box(0, 270, 640, 90, '#98583e');
+    for (let y = 270; y < 360; y++) {
+      const pitch = 38 + (y - 270) * 0.37;
+      for (let i = -9; i <= 9; i++) box(320 + i * pitch, y, 1, 1, '#693931');
+    }
+    for (let i = 0; i < 270; i++) box(rnd(640), 270 + rnd(90), 3 + rnd(25), 1, '#ffb06026');
+    for (const y of [277, 288, 302, 319, 339]) {
+      box(0, y, 640, 1, '#5b3030');
+      box(0, y + 1, 640, 1, '#c47a48');
+    }
+    box(0, 270, 640, 8, '#2b192a55');
+    disk(347, 319, 233, 38, '#43232a');
+    disk(345, 316, 231, 37, '#164345');
+    for (const [w, h, color] of [[222, 34, '#d09955'], [216, 32, '#903f31'],
+      [211, 30, '#efb963'], [206, 29, '#26736b'], [176, 21, '#d79652'], [172, 20, '#195755']])
+      disk(345, 316, w, h, color);
+    for (let i = 0; i < 60; i++) {
+      const a = i * Math.PI / 30, x = 345 + 191 * Math.cos(a), y = 316 + 25 * Math.sin(a);
+      if (Math.abs(Math.sin(a)) < 0.36) continue;
+      disk(x, y, 6, 2, '#e3b568');
+      disk(x, y, 3, 1, i % 2 ? '#9a4835' : '#257977');
+    }
+    for (const x of [154, 536]) {
+      disk(x, 316, 9, 4, '#d9914d');
+      disk(x, 316, 6, 3, '#943b32');
+      disk(x, 316, 3, 1, '#ffde8a');
+    }
+    disk(345, 300, 174, 24, '#12142b77');
+  }
+  function officeMap() {
+    box(357, 56, 106, 79, '#55282ba8');
+    box(353, 52, 106, 78, '#48282a');
+    box(355, 54, 102, 74, '#d48045');
+    box(355, 54, 102, 2, '#ffcb72');
+    box(358, 57, 96, 68, '#78412c');
+    box(360, 59, 92, 64, '#ebbc74');
+    box(363, 62, 86, 58, '#174447');
+    for (let i = 0; i < 160; i++) {
+      const a = rnd(Math.PI * 2), r = rnd(32);
+      box(406 + r * Math.cos(a), 90 + r * 0.65 * Math.sin(a), 3, 2, pick(['#377263', '#6c935b']));
+    }
+    for (const r of [12, 22, 32])
+      for (let i = 0; i < 200; i++) {
+        const a = i * Math.PI / 100;
+        box(406 + r * Math.cos(a), 91 + r * Math.sin(a) * 0.66, 1, 1, '#dfba6d');
+      }
+    for (let x = 364; x < 447; x++)
+      box(x, 100 + 5 * Math.sin((x - 384) / 12), 1, 2, '#77cec0');
+    box(405, 69, 1, 44, '#e4b464');
+    box(373, 90, 66, 1, '#e4b464');
+    disk(406, 90, 4, 3, '#ffdc82');
+    for (let i = 0; i < 3; i++) box(367, 66 + i * 2, 13 - i * 3, 1, '#efc77a');
+    box(439, 66, 1, 11, '#e6b764');
+    box(436, 71, 7, 1, '#e6b764');
+    disk(439, 71, 1, 1, '#ffdb8d');
+  }
+  function officeLibrary() {
+    box(479, 82, 125, 193, '#351f28a8');
+    box(475, 82, 118, 188, '#50292b');
+    box(480, 86, 107, 163, '#301f29');
+    for (const y of [114, 147, 180, 214, 240]) {
+      const start = y === 147 ? 516 : 486, end = y === 180 || y === 240 ? 544 : 582;
+      for (let x = start; x < end - 4;) {
+        const h = Math.round(12 + rnd(y === 240 ? 8 : 13)), w = Math.floor(4 + rnd(5));
+        box(x, y - h, w - 1, h, pick(['#29736a', '#8e4934', '#b55c38', '#c69956', '#334853']));
+        box(x, y - h, 1, h, '#ffbb644d');
+        for (const dy of [h - 3, h - 5, 3]) box(x + 1, y - dy, w - 3, 1, '#ecbf77');
+        x += w;
+      }
+      if (y === 147 || y === 180) {
+        const x = y === 147 ? 485 : 548;
+        for (let i = 0; i < 4; i++) {
+          box(x + i % 3, y - 5 * i - 5, 27, 5, i % 2 ? '#23615c' : '#af5938');
+          box(x + i % 3 + 2, y - 5 * i - 4, 24, 3, '#dba663');
+        }
+      }
+      box(477, y, 113, 6, '#67332b');
+      box(477, y, 113, 1, '#f3aa58');
+      box(477, y + 1, 113, 2, '#9d4c30');
+    }
+    box(546, 226, 35, 14, '#8f4730');
+    box(545, 225, 37, 3, '#c1763e');
+    box(560, 228, 7, 4, '#eeb665');
+    for (const x of [475, 584]) {
+      box(x, 84, 9, 179, '#87402e');
+      box(x, 84, 2, 179, '#d08b4a');
+      box(x + 5, 84, 1, 179, '#58292b');
+    }
+    for (const y of [79, 247, 262]) {
+      box(471, y, 126, 7, '#783728');
+      box(471, y, 126, 2, '#e39852');
+    }
+    // A brass armillary and a trailing plant on the upper ledge.
+    box(492, 76, 22, 3, '#dd9450');
+    box(501, 69, 4, 8, '#a55c32');
+    disk(503, 60, 5, 5, '#e79945');
+    disk(502, 59, 3, 3, '#ffd77e');
+    for (let i = 0; i < 120; i++) {
+      const a = i * Math.PI / 60, dx = Math.cos(a), dy = Math.sin(a);
+      box(503 + 14 * dx, 60 + 14 * dy, 2, 1, '#f4b966');
+      box(503 + 17 * dx, 60 + 6 * dy - 7 * dx, 2, 1, '#ffce78');
+    }
+    for (const x of [571, 582, 589])
+      for (let i = 0; i < (x === 582 ? 68 : 40); i++) {
+        const dx = x + Math.sin(i / 6) * 2;
+        box(dx, 69 + i, 1, 2, '#15433b');
+        if (i % 4 === 0) disk(dx + (i % 8 ? 2 : -2), 69 + i, 3, 2, pick(leaves.slice(1, 5)));
+      }
+    bush(573, 71, 15);
+  }
+  function officePlant(x, y, r) {
+    disk(x + r * 0.3, y, r * 1.35, r * 0.22, '#341f2d99');
+    // Arching leaves, with the shorter outer leaves overlapping the tall ones.
+    for (let j = 0; j < 15; j++) {
+      const reach = r * (0.18 + j * 0.11 + rnd(0.35)) * (j % 2 ? 1 : -1);
+      const rise = r * (4.2 - j * 0.22 + rnd(0.8));
+      const level = Math.floor(rnd(3));
+      const steps = Math.ceil(5 * r);
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps, bend = Math.sin(t * Math.PI);
+        const px = x + reach * t ** 1.5, py = y - r - t * rise - bend * r * 1.05;
+        const w = bend * r * 0.24;
+        box(px - w, py - w * 0.6, 2 * w + 1, w * 1.2 + 2, leaves[level]);
+        box(px - w, py - w * 0.6, w + 1, w * 0.65 + 1, leaves[level + 1]);
+        if (t > 0.32) box(px + (reach < 0 ? w : -w), py - w * 0.6, 1, 1, leaves[level + 2]);
+      }
+    }
+    for (let i = 0; i < r; i++) {
+      const w = r - i * 0.24;
+      box(x - w, y - r + i, 2 * w, 1, '#81352c');
+      box(x - w, y - r + i, 1.4 * w, 1, '#cc6337');
+      box(x - w * 0.75, y - r + i, w * 0.25, 1, '#ee9250');
+      if (i === 0 || i === r - 3) box(x - w, y - r + i, 2 * w, 2, '#ffd378');
+    }
+    if (r > 10) {
+      for (let i = -2; i <= 2; i++) {
+        disk(x + i * 6, y - r * 0.55, 2, 3, '#743a30');
+        disk(x + i * 6, y - r * 0.55, 1, 2, '#ffc978');
+      }
+    }
+    box(x - r - 2, y - r - 4, 2 * r + 4, 4, '#215d59');
+    box(x - r - 2, y - r - 4, 2 * r + 4, 1, '#ffbd69');
+  }
+  function officeChair() {
+    disk(350, 201, 49, 67, '#413131');
+    disk(349, 197, 45, 63, '#d49a5e');
+    disk(349, 198, 40, 59, '#553e36');
+    disk(349, 198, 36, 55, '#193d40');
+    disk(349, 198, 33, 52, '#29625c');
+    for (let i = 0; i < 21; i++) {
+      const a = Math.PI * i / 20;
+      disk(349 + 39 * Math.cos(a), 198 - 58 * Math.sin(a), 1, 1, '#ffbc61');
+    }
+    box(307, 206, 84, 31, '#432f30');
+    for (let y = 154; y < 221; y += 14)
+      for (let x = 328 + (y % 4) * 2; x < 379; x += 16) {
+        box(x, y, 2, 2, '#17353a');
+        box(x + 1, y + 2, 2, 1, '#a27856');
+      }
+  }
+  // Scan across each row so diagonal edges stay on the pixel grid.
+  function shape(color, ...points) {
+    const rows = points.filter((_, i) => i % 2);
+    const bottom = Math.max(...rows);
+    for (let y = Math.min(...rows); y < bottom; y++) {
+      const edges = [];
+      for (let i = 0; i < points.length; i += 2) {
+        const j = (i + 2) % points.length;
+        const a = points[i + 1], b = points[j + 1];
+        if ((a > y) !== (b > y))
+          edges.push(Math.round(points[i] + (points[j] - points[i]) * (y - a) / (b - a)));
+      }
+      edges.sort((a, b) => a - b);
+      for (let i = 0; i < edges.length; i += 2)
+        box(edges[i], y, edges[i + 1] - edges[i], 1, color);
+    }
+  }
+  function seatedMayor() {
+    const ink = '#201d29', hair = '#382331', chestnut = '#613337', copper = '#a65439';
+    const skin = '#f2a369', shade = '#c76a4b', light = '#ffd18a', gold = '#edaf57';
+
+    // High collar, embroidered lapels and the city's sun pin.
+    shape('#102e37', 296, 224, 301, 201, 309, 193, 339, 181, 357, 181, 386, 193, 394, 204, 399, 226);
+    shape('#267775', 299, 222, 304, 201, 310, 195, 335, 185, 345, 208, 346, 224);
+    shape('#195659', 347, 222, 358, 184, 385, 195, 392, 205, 395, 223);
+    shape('#103e48', 317, 202, 347, 218, 371, 197, 377, 226, 309, 225);
+    shape(shade, 334, 174, 357, 173, 357, 190, 345, 202, 334, 190);
+    shape('#8c403a', 333, 180, 357, 173, 356, 182, 341, 195, 333, 190);
+    shape('#fff0bc', 331, 183, 345, 196, 359, 184, 347, 212, 342, 211);
+    shape('#bb643d', 341, 196, 349, 196, 346, 200, 348, 208, 342, 208, 344, 200);
+    for (const s of [-1, 1]) {
+      g.save();
+      g.translate(345, 0);
+      g.scale(s, 1);
+      shape('#10363c', 0, 209, 15, 182, 27, 190, 22, 198, 25, 200, 1, 218);
+      shape('#34827a', 1, 210, 15, 183, 23, 190, 19, 198, 22, 200, 1, 215);
+      shape(gold, 0, 209, 15, 182, 17, 185, 1, 212);
+      shape('#ffe297', 0, 209, 14, 185, 1, 211);
+      shape('#85b88a', 28, 191, 41, 195, 47, 204, 39, 197);
+      g.restore();
+    }
+    for (const y of [212, 219]) disk(345, y, 1, 1, gold);
+    box(365, 204, 1, 11, gold);
+    box(361, 209, 9, 1, gold);
+    disk(365, 209, 3, 3, '#cb8141');
+    disk(364, 208, 2, 2, '#fff0a5');
+    box(364, 208, 2, 2, '#4e9890');
+
+    // Loose waves behind the jaw, with a warm rim facing the lamp.
+    shape(ink, 309, 194, 313, 184, 312, 175, 316, 161, 317, 148, 322, 138, 331, 131,
+      339, 129, 342, 130, 349, 129, 360, 133, 367, 141, 370, 153, 371, 165, 376, 176,
+      375, 184, 383, 195, 373, 193, 376, 200, 365, 198, 367, 203, 357, 199, 354, 184,
+      334, 182, 332, 199, 325, 204, 320, 202, 324, 199, 314, 201, 316, 194);
+    shape(hair, 310, 193, 314, 184, 313, 176, 317, 162, 318, 149, 324, 139, 334, 132,
+      340, 131, 346, 131, 356, 133, 365, 141, 369, 160, 369, 168, 374, 179, 373, 185,
+      380, 194, 369, 188, 365, 177, 367, 189, 373, 198, 363, 195, 358, 178, 326, 170,
+      331, 186, 328, 197, 324, 201, 325, 191, 316, 199, 320, 181, 316, 189);
+    shape(chestnut, 311, 190, 315, 183, 314, 176, 318, 160, 318, 151, 324, 140, 333, 133,
+      341, 132, 330, 139, 323, 153, 323, 164, 317, 178, 317, 185);
+    shape('#e38747', 313, 186, 313, 175, 317, 162, 317, 149, 322, 139, 330, 132,
+      337, 130, 328, 135, 320, 147, 318, 164, 315, 177);
+    shape(copper, 319, 160, 322, 147, 329, 138, 334, 136, 324, 147);
+    shape(copper, 316, 197, 321, 183, 320, 177, 324, 167, 323, 183);
+    shape(chestnut, 325, 198, 328, 189, 325, 178, 330, 187);
+    shape(chestnut, 344, 131, 354, 132, 363, 138, 367, 149, 357, 138);
+    shape('#825052', 348, 130, 359, 133, 367, 141, 370, 156, 365, 143, 359, 137);
+    shape(chestnut, 345, 136, 355, 140, 367, 161, 364, 172, 362, 158);
+    shape('#75404a', 370, 164, 375, 176, 375, 184, 381, 194, 373, 186, 373, 178);
+    shape('#9b5447', 352, 137, 359, 141, 364, 152, 358, 143);
+    shape(chestnut, 360, 172, 364, 191, 371, 197, 363, 194, 359, 185);
+
+    // Slight turn towards the plans. Keep the brows and beard separate from the locks.
+    shape(ink, 323, 155, 330, 144, 340, 136, 350, 142, 363, 158, 361, 174,
+      354, 183, 346, 187, 337, 187, 329, 182, 323, 170);
+    shape(shade, 324, 155, 330, 146, 340, 138, 351, 145, 361, 158, 359, 171,
+      350, 181, 341, 185, 333, 182, 325, 170);
+    shape(skin, 325, 157, 332, 146, 337, 141, 342, 141, 346, 144, 355, 155, 356, 166, 353, 174,
+      346, 180, 335, 180, 326, 169);
+    shape(light, 325, 157, 331, 147, 338, 142, 329, 154, 328, 166, 330, 172, 325, 168);
+    shape('#fdb977', 329, 154, 337, 145, 343, 146, 348, 153, 339, 155);
+    shape('#99453b', 350, 145, 360, 155, 361, 168, 358, 174, 358, 158);
+    shape('#44232b', 326, 158, 329, 155, 334, 155, 337, 157, 337, 159, 332, 157);
+    shape('#44232b', 343, 159, 344, 156, 350, 155, 354, 157, 354, 158, 349, 157);
+    for (const x of [327, 344]) {
+      box(x, 160, 8, 3, '#cf744f');
+      box(x + 1, 161, 6, 2, '#ffe3ad');
+      box(x, 160, 7, 1, '#46272c');
+      box(x + 3, 161, 3, 3, ink);
+      box(x + 3, 161, 1, 1, '#ffeab5');
+      box(x + 2, 164, 5, 1, '#f79361');
+    }
+    shape(light, 339, 158, 340, 167, 336, 167);
+    box(336, 167, 2, 1, '#a64c38');
+    box(338, 168, 4, 1, '#ae4c35');
+    box(342, 167, 2, 1, '#af5439');
+    shape(hair, 330, 175, 332, 172, 338, 169, 341, 170, 343, 169, 349, 172, 351, 176,
+      345, 173, 340, 172, 335, 173);
+    box(335, 175, 11, 1, '#783437');
+    box(345, 174, 2, 1, '#813836');
+    box(337, 176, 7, 1, '#ffbb81');
+    box(338, 178, 5, 2, '#583038');
+    shape(hair, 324, 167, 330, 176, 336, 181, 339, 182, 341, 181, 346, 182,
+      354, 176, 360, 167, 358, 176, 351, 183, 345, 186, 338, 186, 330, 181, 325, 174);
+    for (let x = 329; x <= 353; x += 3)
+      box(x, 182 - Math.floor((x - 341) ** 2 / 24), 1, 2, x < 340 ? '#884037' : '#4b2630');
+
+    // Both forearms rest on the desk. The pen hand moves separately.
+    shape('#102e37', 296, 221, 301, 206, 318, 211, 327, 222, 326, 232, 304, 232, 297, 229);
+    shape('#1d6563', 298, 222, 303, 204, 313, 210, 325, 222, 321, 230, 303, 229);
+    shape('#469586', 299, 221, 304, 201, 308, 198, 305, 216, 315, 218);
+    shape('#173f47', 298, 224, 313, 219, 322, 221, 307, 221);
+    shape(gold, 318, 218, 324, 220, 320, 231, 316, 231);
+    shape('#123b43', 371, 213, 389, 208, 397, 221, 395, 229, 388, 231, 365, 231);
+    shape('#236664', 369, 219, 383, 212, 389, 208, 395, 224, 390, 228, 372, 228);
+    shape(gold, 372, 217, 376, 216, 381, 229, 377, 230);
+    shape('#fff2be', 368, 220, 372, 218, 376, 229, 371, 229);
+    shape('#884337', 354, 231, 362, 223, 369, 220, 375, 228, 370, 233, 354, 234);
+    shape(skin, 353, 231, 359, 225, 367, 221, 371, 223, 373, 228, 367, 232, 356, 232);
+    for (const x of [359, 364, 369]) {
+      shape(shade, x,232, x + 3, 227, x + 2, 232);
+      box(x - 2, 230, 2, 1, light);
+    }
+  }
+  function officeDesk() {
+    // Twin drawer pedestals, with the sun seal on the recessed centre panel.
+    box(211, 267, 265, 40, '#40222a');
+    box(251, 274, 184, 28, '#77372b');
+    box(255, 277, 176, 23, '#52282a');
+    for (let i = 0; i < 16; i++) {
+      const a = i * Math.PI / 8;
+      for (let j = 9; j < (i % 2 ? 15 : 21); j++)
+        box(345 + j * Math.cos(a), 288 + j * Math.sin(a) * 0.48, 2, 1, '#cd783e');
+    }
+    disk(345, 288, 9, 5, '#d58a48');
+    disk(345, 288, 7, 4, '#1a504c');
+    disk(345, 288, 4, 2, '#ffc76b');
+    for (const x of [198, 422]) {
+      disk(x + 35, 316, 44, 5, '#12172788');
+      box(x, 271, 70, 46, '#39212a');
+      box(x + 3, 273, 63, 41, '#94422e');
+      for (const y of [276, 293]) {
+        box(x + 9, y, 52, 16, '#44222a');
+        box(x + 10, y + 1, 50, 13, '#ae5833');
+        box(x + 11, y + 2, 48, 11, '#753329');
+        box(x + 27, y + 6, 16, 5, '#422029');
+        box(x + 28, y + 6, 14, 3, '#d5853f');
+        box(x + 29, y + 6, 12, 1, '#ffcf70');
+      }
+      for (const dx of [3, 62]) box(x + dx, 276, 2, 33, '#dc8345');
+      box(x - 2, 310, 74, 6, '#61302a');
+      box(x - 2, 310, 74, 1, '#b46432');
+    }
+    box(181, 259, 329, 15, '#49242a');
+    box(181, 261, 329, 9, '#963f29');
+    box(179, 258, 333, 4, '#eb9248');
+    box(179, 258, 333, 1, '#ffcd80');
+    box(184, 269, 323, 1, '#d0783d');
+    for (let x = 186; x < 505; x += 8) box(x, 264, 4, 3, '#64282a');
+
+    shape('#b96639', 218, 222, 473, 222, 512, 258, 179, 258);
+    for (let i = 0; i < 96; i++) {
+      const y = 224 + rnd(33);
+      box(219 - (y - 222) + rnd(220), y, 9 + rnd(30), 1, '#53233533');
+    }
+    shape('#713728', 279, 226, 398, 226, 412, 254, 266, 254);
+    shape('#184648', 279, 225, 398, 225, 412, 252, 266, 252);
+    shape('#c69148', 281, 227, 396, 227, 408, 250, 270, 250);
+    shape('#29635a', 282, 228, 395, 228, 406, 249, 272, 249);
+
+    // Canal survey, overlapping sheets and ink bottle.
+    shape('#163536', 304, 230, 375, 230, 382, 248, 298, 248);
+    shape('#d79a5e', 299, 230, 369, 227, 380, 244, 303, 248);
+    shape('#ffdf9a', 302, 229, 374, 229, 380, 246, 297, 246);
+    for (let x = 300; x < 378; x++) {
+      const y = 237 + 3 * Math.sin((x - 314) / 7);
+      box(x, y, 1, 2, '#449693');
+      if (x % 9 === 0) box(x, y - 2, 2, 6, '#ba7444');
+    }
+    for (let i = 0; i < 3; i++) box(303, 231 + i * 2, 14 - 2 * i, 1, '#995537');
+    box(358, 243, 17, 1, '#b26d40');
+    disk(287, 244, 10, 2, '#143339');
+    box(280, 236, 13, 8, '#172335');
+    box(282, 236, 3, 6, '#347279');
+    box(282, 233, 9, 3, '#48222d');
+    box(281, 233, 11, 1, '#ffbd52');
+    box(282, 237, 2, 2, '#9eeee0');
+
+    // Water ledger and tea.
+    disk(441, 244, 39, 5, '#4d242b88');
+    box(406, 232, 39, 13, '#132d39');
+    box(409, 240, 35, 4, '#ebbb69');
+    box(410, 242, 31, 1, '#bd7644');
+    box(405, 229, 40, 11, '#185452');
+    box(406, 229, 2, 11, '#4b8872');
+    box(409, 230, 34, 1, '#c6a557');
+    box(416, 233, 20, 1, '#f4cc74');
+    box(419, 235, 13, 1, '#cfa45a');
+    box(433, 240, 3, 7, '#cd4830');
+    disk(463, 241, 13, 4, '#bf733e');
+    disk(462, 240, 12, 3, '#f9c679');
+    disk(470, 233, 4, 4, '#ffdb91');
+    disk(470, 233, 2, 2, '#99502e');
+    disk(462, 237, 6, 4, '#e99f5a');
+    box(456, 228, 13, 10, '#ffe09c');
+    box(465, 229, 4, 10, '#db8e50');
+    box(456, 233, 13, 2, '#2b7970');
+    disk(462, 228, 6, 2, '#fff0b0');
+    disk(462, 228, 5, 1, '#6c3229');
+    officeLamp();
+  }
+  function officeLamp() {
+    disk(243, 240, 37, 6, '#6b30275e');
+    disk(246, 241, 18, 5, '#542628');
+    disk(246, 239, 17, 4, '#e99643');
+    disk(246, 238, 15, 3, '#966039');
+    disk(246, 237, 10, 2, '#ffd07b');
+    box(242, 192, 8, 45, '#64342d');
+    box(244, 192, 5, 44, '#bf7436');
+    box(247, 192, 2, 43, '#ffdb79');
+    for (const y of [210, 232]) {
+      disk(246, y, 6, 3, '#98552e');
+      box(241, y - 2, 11, 2, '#ffcd62');
+    }
+    box(270, 199, 1, 18, '#e8a84a');
+    disk(270, 217, 2, 2, '#ffda7c');
+    disk(248, 188, 5, 5, '#e59340');
+    shape('#54242a', 220, 204, 223, 191, 230, 186, 267, 186, 274, 190, 278, 204);
+    shape('#15504f', 222, 201, 225, 191, 231, 187, 267, 187, 273, 192, 276, 201);
+    shape('#218071', 224, 200, 226, 192, 231, 188, 263, 188, 268, 194, 268, 200);
+    box(230, 189, 32, 2, '#47aa81');
+    box(233, 189, 13, 1, '#bbdb89');
+    box(228, 198, 44, 2, '#78b75f');
+    for (const x of [229, 267]) box(x, 188, 2, 13, '#eab94e');
+    disk(249, 203, 24, 3, '#ffc14c');
+    box(220, 200, 58, 2, '#e29536');
+    box(222, 202, 54, 2, '#fff2a1');
+  }
   const mills = [
     [371, 93],
     [427, 127],
@@ -780,6 +1281,7 @@ function paintLandscape(scene, district) {
     lake();
     viaduct();
   } else if (district === 'heart') court();
+  else if (district === 'mayors-office') officeExterior();
   else if (district === 'canal-quarter') market();
   else if (district === 'city-hall') cityHall();
   else if (district === 'east-marina') marina();
@@ -790,6 +1292,7 @@ function paintLandscape(scene, district) {
   const base = g.getImageData(0, 0, 640, 360);
   g.clearRect(0, 0, 640, 360);
   if (district === 'south-bank') foreground();
+  else if (district === 'mayors-office') officeRoom();
   else if (district === 'east-marina') marinaQuay();
   else if (district === 'canal-quarter') {
     paving(325);
@@ -804,8 +1307,19 @@ function paintLandscape(scene, district) {
     if (district === 'gardens') for (const x of [43, 604]) palm(x, 338, 163, x < 320 ? 18 : -20);
   }
   front.getContext('2d').drawImage(scene, 0, 0);
+  let mayor;
+  if (district === 'mayors-office') {
+    g.clearRect(0, 0, 640, 360);
+    seatedMayor();
+    const x = 295, y = 128, w = 105, h = 107;
+    const image = document.createElement('canvas');
+    image.width = w;
+    image.height = h;
+    image.getContext('2d').drawImage(scene, x, y, w, h, 0, 0, w, h);
+    mayor = { image, x, y };
+  }
   g.putImageData(base, 0, 0);
-  return { scene, front, windows, falls, rail, mills };
+  return { scene, front, windows, falls, rail, mills, mayor };
 }
 function paintSun(g, x, y, scale, t) {
   g.save();

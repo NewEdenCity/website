@@ -12,6 +12,7 @@ Open [index.html](index.html) directly in a modern browser. No build, server, or
 | [South Bank](south-bank.html) | The original panorama looking north across the water |
 | [Canal Quarter](canal-quarter.html) | The market looking northwest toward the distant tower |
 | [East Marina](east-marina.html) | Houseboats moored along the eastern basin |
+| Mayor’s Office | A hidden interior reached through City Hall’s right tower window |
 
 ## Project layout
 

@@ -61,6 +61,27 @@ canvas {
   width: 100%;
   image-rendering: pixelated;
 }
+.city-hall-view {
+  position: relative;
+}
+.city-hall-view canvas {
+  width: 100%;
+}
+.mayor-window {
+  position: absolute;
+  left: 80.16%;
+  top: 41.94%;
+  width: 3.91%;
+  height: 11.11%;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+}
+.mayor-window:focus-visible {
+  outline: 2px solid #ffdf91;
+  outline-offset: 3px;
+}
+.mayor-window::after {
+  content: none;
+}
 body .view-controls :is(button, select) {
   border: 1px solid #53655b;
   color: #f5e8c5;
@@ -127,6 +148,9 @@ a:hover {
   canvas {
     width: 165%;
     max-width: none;
+  }
+  .city-hall-view {
+    width: 165%;
   }
   section .city-notes {
     position: sticky;

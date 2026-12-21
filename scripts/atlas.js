@@ -1069,27 +1069,28 @@ function drawPeople(time) {
 }
 
 function animateTurbines(time) {
+  const dark = atlasLighting[CityLight.mode].stars;
+  const cream = dark ? '#b7b298' : '#f0e2ba';
+  const shade = dark ? '#555b64' : '#9d7966';
   for (const [x, y, size, offset] of [
-    [85, 154, 11, 0],
-    [111, 141, 9, 2],
-    [658, 148, 11, 1],
-    [686, 161, 12, 3],
+    [61, 162, 15, 0],
+    [89, 128, 12, 2],
+    [683, 126, 12, 1],
+    [718, 160, 15, 3],
   ]) {
-    rect(ctx, x, y - size, 1, size, '#ded5ae');
-    rect(ctx, x + 1, y - size, 1, size, '#7e9080');
+    oval(ctx, x + 2, y, 4, 2, shade);
+    rect(ctx, x, y - size, 1, size, cream);
+    rect(ctx, x + 1, y - size, 1, size, shade);
     for (let blade = 0; blade < 3; blade++) {
       const angle = time * 1.3 + offset + (blade * fullTurn) / 3;
-      line(
-        ctx,
-        [
-          [x, y - size],
-          [x + Math.cos(angle) * size * 0.72, y - size + Math.sin(angle) * size * 0.72],
-        ],
-        1,
-        '#f0e2ba',
-      );
+      const points = [
+        [x, y - size],
+        [x + Math.cos(angle) * size * 0.72, y - size + Math.sin(angle) * size * 0.72],
+      ];
+      line(ctx, points, 2, shade);
+      line(ctx, points, 1, cream);
     }
-    rect(ctx, x, y - size, 2, 2, '#f0d397');
+    rect(ctx, x, y - size, 2, 2, cream);
   }
 }
 
