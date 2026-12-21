@@ -1,0 +1,119 @@
+.city-light-control {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  color: #d3ddc1;
+  font: 600 clamp(10px, 1.4vw, 13px)/1.2 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.city-light-control select {
+  max-width: 100%;
+  border: 1px solid #6f8268;
+  border-radius: 0;
+  background: #192b25;
+  color: #f3ead4;
+  padding: .38em .42em;
+  font: inherit;
+}
+.city-light-control select:focus-visible {
+  outline: 2px solid #f4d879;
+  outline-offset: 3px;
+}
+.view-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
+.top .view-controls { column-gap: .85rem; }
+@media (max-width: 475px) {
+  .top .view-controls { row-gap: .25rem; }
+  .city-light-control { white-space: nowrap; }
+}
+
+:root {
+  --street-sky: linear-gradient(#496d80, #8cae91 57%, #f0b879);
+  --heart-sky: linear-gradient(#36586d, #678f88 54%, #e8ba86);
+  --sun-position: 12%;
+  --sky-disc: #fff0b0;
+  --disc-alpha: 1;
+  --star-alpha: .33;
+  --street-light: brightness(1);
+  --far-light: none;
+  --window-lit-top: #ffe1a0;
+  --window-lit-room: #d49f62;
+  --window-glow: transparent;
+  --lamp-glow: #ffe4a3aa;
+  --lamp-light: #ffe4a3;
+  --reflection-light: #edce8f77;
+}
+
+:root[data-light="daylight"] {
+  --street-sky: linear-gradient(#629ab3, #a4c4bf 64%, #efdbac);
+  --heart-sky: linear-gradient(#5e9bb6, #a2c5bd 61%, #e3d5a5);
+  --sun-position: 6%;
+  --sky-disc: #fff5cb;
+  --star-alpha: 0;
+  --street-light: brightness(1.13) saturate(.91);
+  --far-light: brightness(1.16) saturate(.82);
+  --window-lit-top: #afc8ba;
+  --window-lit-room: #729a9e;
+  --lamp-glow: transparent;
+  --lamp-light: #b6b99b;
+  --reflection-light: transparent;
+}
+
+:root[data-light="sundown"] {
+  --street-sky: linear-gradient(#29355c, #6e6e8b 61%, #e5a377);
+  --heart-sky: linear-gradient(#26345a, #626e85 60%, #d59979);
+  --disc-alpha: 0;
+  --star-alpha: .56;
+  --street-light: brightness(.8) saturate(.83) hue-rotate(7deg);
+  --far-light: brightness(.74) saturate(.7) hue-rotate(15deg);
+  --window-lit-top: #fff2bd;
+  --window-lit-room: #efb36c;
+  --window-glow: #ffd58a88;
+}
+
+:root[data-light="night"] {
+  --street-sky: linear-gradient(#131d37, #233759 65%, #40536a);
+  --heart-sky: linear-gradient(#111c34, #243e59 65%, #3b5769);
+  --sun-position: 10%;
+  --sky-disc: #e3ecf1;
+  --star-alpha: .91;
+  --street-light: brightness(.58) saturate(.74) hue-rotate(19deg);
+  --far-light: brightness(.46) saturate(.7) hue-rotate(23deg);
+  --window-lit-top: #fff0b9;
+  --window-lit-room: #ffd281;
+  --window-glow: #ffce7eb5;
+  --lamp-glow: #ffe0a2de;
+  --reflection-light: #ffd892a6;
+}
+
+.screen .sky { background: var(--street-sky); }
+.screen.heart-scene .sky { background: var(--heart-sky); }
+.screen .moon {
+  top: var(--sun-position);
+  background: var(--sky-disc);
+  opacity: var(--disc-alpha);
+}
+[data-light="night"] .screen .moon { background: linear-gradient(120deg, #f1f3ed 25%, #cbd9e6 79%); }
+.screen .stars {
+  opacity: var(--star-alpha);
+  animation-name: city-twinkle;
+}
+@keyframes city-twinkle { to { opacity: calc(var(--star-alpha) * .63); } }
+
+.screen :is(.far-mountains, .hills, .ridge, .back-district, .high-clouds) { filter: var(--far-light); }
+.screen :is(.city, .railway, .water, .promenade, .plaza) { filter: var(--street-light); }
+.screen .power-tower { filter: var(--street-light) drop-shadow(7px 5px #203b3e90); }
+.screen .window.warm {
+  --sky-glass: var(--window-lit-top);
+  --room: var(--window-lit-room);
+  box-shadow: 0 1px var(--ledge), 0 0 5px var(--window-glow);
+}
+.screen .shore-lamp::before {
+  background: var(--lamp-light);
+  box-shadow: 0 0 9px var(--lamp-glow);
+}
+.screen .shore-lamp::after {
+  background-image: repeating-linear-gradient(var(--reflection-light) 0 2px, transparent 2px 4px);
+}
+[data-light="daylight"] .screen .headlight { opacity: .25; }
+[data-light="night"] .screen .bird { filter: drop-shadow(0 1px #b3c7d280); }

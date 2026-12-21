@@ -7,9 +7,10 @@
   <script src="city-name.js"></script>
   <link rel="stylesheet" href="street-scene.css">
   <link rel="stylesheet" href="scene-transition.css">
+  <link rel="stylesheet" href="city-light.css">
+  <script src="city-light.js"></script>
   <script src="scene-transition.js"></script>
   <style>
-    .heart-scene .sky { background: linear-gradient(#36586d, #678f88 54%, #e8ba86); }
     .heart-scene .city { inset: auto 0 16%; padding-inline: 3%; height: 25%; z-index: 2; }
     .heart-scene .building-gap { flex: 3.45; }
     .power-tower {
@@ -148,9 +149,9 @@
   <main class="frame">
     <header class="top">
       <strong>✦ City Heart</strong>
-      <a class="overview" href="index.html" data-scene-link="heart" data-city-name="{city} overview ↗">City overview ↗</a>
+      <div class="view-controls"><span data-city-light-control></span><a class="overview" href="index.html" data-scene-link="heart" data-city-name="{city} overview ↗">City overview ↗</a></div>
     </header>
-    <section class="screen heart-scene" data-scene="street" aria-label="Street-level view of the city’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district at sunset" data-city-label="Street-level view of {city}’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district at sunset">
+    <section class="screen heart-scene" data-scene="street" aria-label="Street-level view of the city’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district" data-city-label="Street-level view of {city}’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district">
       <div class="sky"></div><div class="stars"></div><div class="high-clouds"></div><div class="moon"></div>
       <div class="cloud"></div><div class="cloud c2"></div>
       <div class="flock"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div>
@@ -213,6 +214,7 @@
           <i class="walker-head"></i><i class="walker-body"></i><i class="walker-leg"></i><i class="walker-leg"></i>
         </div>
       </div>
+      <span class="label" data-city-clock></span>
     </section>
     <footer class="caption heart-notes"><span>Thermal vortex tower · approx. 1 km</span><span>Desert heat drives base turbines · solar terraces supply additional power</span></footer>
   </main>

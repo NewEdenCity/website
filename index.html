@@ -108,6 +108,8 @@
     }
   </style>
   <link rel="stylesheet" href="scene-transition.css">
+  <link rel="stylesheet" href="city-light.css">
+  <script src="city-light.js"></script>
   <script src="scene-transition.js"></script>
 </head>
 <body>
@@ -117,7 +119,10 @@
         <h1 data-city-name="{city}">City overview</h1>
         <p>A city cultivated in the desert</p>
       </div>
-      <button id="motion" type="button">Pause animation</button>
+      <div class="view-controls">
+        <span data-city-light-control></span>
+        <button id="motion" type="button">Pause animation</button>
+      </div>
     </header>
     <div class="view" data-scene="atlas">
       <canvas id="city" width="768" height="488" role="img" aria-label="Bird’s-eye pixel art of the city. A central thermal vortex tower with planted terraces and solar arrays anchors the business and manufacturing district. Dense apartment rings surround the core. Beyond the engineered canal, garden villas line the outer edge. Desert dunes surround the city." data-city-label="Bird’s-eye pixel art of {city}. A central thermal vortex tower with planted terraces and solar arrays anchors the business and manufacturing district. Dense apartment rings surround the core. Beyond the engineered canal, garden villas line the outer edge. Desert dunes surround the city.">
@@ -133,6 +138,7 @@
         <span style="--mark:#cc8b77">Outer villas</span>
         <span style="--mark:#4a9495">Engineered canal</span>
       </div>
+      <span data-city-clock></span>
     </footer>
   </main>
 
@@ -272,15 +278,53 @@
       }
     }
 
+    const atlasLighting = {
+      daylight: {
+        sky: ['#6b9db6', '#7ba8bc', '#90b7c4', '#a8c3c4', '#b9cbc2', '#d2d3bb', '#e3d8b8'],
+        disc: { x: 650, y: 25, size: 12, halo: '#f5e4b7', color: '#fff3cd' },
+        cloud: '#e5e3c88a', haze: '#d3d9b737', tint: '#eddcb829', window: '#9cb2a4',
+      },
+      sunset: {
+        sky: ['#81898e', '#9c9993', '#b6a494', '#c8ad94', '#dfbd9e', '#e7c59f', '#edcda2'],
+        disc: { x: 650, y: 47, size: 16, halo: '#f6d29e', color: '#ffe6ad' },
+        cloud: '#f0ceaa', haze: '#bcaa9a',
+      },
+      sundown: {
+        sky: ['#303b61', '#435071', '#565d7c', '#786b86', '#a4798b', '#c68e8b', '#e2a789'],
+        cloud: '#ca9c934f', haze: '#d7a5913f', tint: '#3e406b53', window: '#ffcf88', stars: 28,
+      },
+      night: {
+        sky: ['#121b34', '#18233e', '#1d2b48', '#233453', '#2a3d5d', '#314560', '#3b4e65'],
+        disc: { x: 650, y: 23, size: 10, halo: '#55708a', color: '#e3eaf0' },
+        cloud: '#8fa6bd30', haze: '#556e8f40', tint: '#111f42ad', window: '#ffd794', stars: 64,
+      },
+    };
+    const skyMarks = [];
+
+    function paintAtlasSky(g, preset) {
+      preset.sky.forEach((color, i) => rect(g, 0, i * 10, width, i === 6 ? 16 : 10, color));
+      if (preset.disc) {
+        const { x, y, size, halo, color } = preset.disc;
+        oval(g, x, y, size + 5, size + 5, halo);
+        oval(g, x, y, size, size, color);
+        if (preset.stars) {
+          oval(g, x + 3, y - 2, 2, 2, '#c2d1df');
+          oval(g, x - 3, y + 3, 3, 2, '#c8d6e0');
+        }
+      }
+      for (const [i, mark] of skyMarks.entries()) {
+        if (preset.stars && i < preset.stars) {
+          const nearDisc = preset.disc && Math.hypot(mark.x - preset.disc.x, mark.y - preset.disc.y) < preset.disc.size + 2;
+          if (!nearDisc) rect(g, mark.x, mark.y, 1, i % 9 === 0 ? 2 : 1, i % 3 ? '#c1d0d593' : '#f1dda5');
+        } else {
+          rect(g, mark.x, mark.y, mark.width, i % 4 === 0 ? 2 : 1, i % 3 === 0 ? preset.cloud : preset.haze);
+        }
+      }
+    }
+
     function drawDesert() {
-      const sky = ['#81898e', '#9c9993', '#b6a494', '#c8ad94', '#dfbd9e', '#e7c59f', '#edcda2'];
-      sky.forEach((color, i) => rect(ground, 0, i * 10, width, 10, color));
-      oval(ground, 650, 37, 22, 22, '#f6d29e');
-      oval(ground, 650, 37, 16, 16, '#ffe6ad');
       for (let i = 0; i < 75; i++) {
-        const x = random() * width;
-        const y = 7 + random() * 55;
-        rect(ground, x, y, 4 + Math.floor(random() * 29), i % 4 === 0 ? 2 : 1, i % 3 === 0 ? '#f0ceaa' : '#bcaa9a');
+        skyMarks.push({ x: random() * width, y: 7 + random() * 55, width: 4 + Math.floor(random() * 29) });
       }
       poly(ground, [[0, 77], [0, 43], [18, 43], [33, 38], [55, 39], [80, 46], [103, 47], [121, 55], [150, 52], [167, 47], [184, 50], [211, 57], [258, 63], [295, 59], [330, 66], [384, 62], [420, 53], [458, 59], [483, 52], [514, 51], [549, 58], [587, 54], [623, 61], [668, 57], [697, 61], [731, 53], [768, 58], [768, 77]], '#998e86');
       rect(ground, 0, 73, width, height - 73, '#bd986c');
@@ -882,8 +926,51 @@
       }
     }
 
+    let litGround;
+    let litSkyline;
+
+    function relight() {
+      const preset = atlasLighting[CityLight.mode];
+      litGround = makeCanvas(width, height);
+      const landscape = litGround.getContext('2d');
+      paintAtlasSky(landscape, preset);
+      landscape.drawImage(tintedCanvas(groundCanvas, preset.tint), 0, 0);
+      litSkyline = skyline.map(item => ({
+        ...item, image: tintedCanvas(item.image, preset.tint, preset.window),
+      }));
+    }
+
+    function tintedCanvas(source, tint, windowColor) {
+      if (!tint) return source;
+      const result = makeCanvas(source.width, source.height);
+      const g = result.getContext('2d');
+      g.drawImage(source, 0, 0);
+      g.globalCompositeOperation = 'source-atop';
+      rect(g, 0, 0, source.width, source.height, tint);
+
+      if (windowColor) {
+        const pixels = source.getContext('2d').getImageData(0, 0, source.width, source.height).data;
+        g.fillStyle = windowColor;
+        for (let i = 0; i < pixels.length; i += 4) {
+          // Restore the deliberately lit panes above the ambient tint.
+          if (pixels[i] !== 255 || pixels[i + 1] !== 221 || pixels[i + 2] !== 163 || pixels[i + 3] !== 255) continue;
+          const pixel = i / 4;
+          g.fillRect(pixel % source.width, Math.floor(pixel / source.width), 1, 1);
+        }
+      }
+      return result;
+    }
+
     function draw(time) {
-      ctx.drawImage(groundCanvas, 0, 0);
+      ctx.drawImage(litGround, 0, 0);
+      if (CityLight.mode === 'night' || CityLight.mode === 'sundown') {
+        for (let x = 132; x < 640; x += 16) {
+          const y = canalY(x) + 10;
+          if (bridges.some(bridge => Math.abs(bridge - x) < 10)) continue;
+          oval(ctx, x, y + 1, 4, 2, '#efbc6c58');
+          rect(ctx, x, y, 1, 1, '#ffe4aa');
+        }
+      }
       drawWater(time);
       animateTurbines(time);
       drawPeople(time);
@@ -913,7 +1000,7 @@
         actors.push({ y, paint: () => drawTrain(ctx, x, y, tangent, compression, car) });
       }
 
-      for (const item of [...skyline, ...actors].sort((a, b) => a.y - b.y)) {
+      for (const item of [...litSkyline, ...actors].sort((a, b) => a.y - b.y)) {
         if (item.image) ctx.drawImage(item.image, item.x, item.top);
         else item.paint();
       }
@@ -945,6 +1032,11 @@
       running = !running;
       setMotion();
     });
+    document.addEventListener('city-light-change', () => {
+      relight();
+      draw(elapsed);
+    });
+    relight();
     draw(0);
     setMotion();
   </script>
