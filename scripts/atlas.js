@@ -329,16 +329,8 @@ function drawCityGround() {
     '#75e0ce',
   );
 
-  for (const [x, y, rx, ry] of [
-    [110, 274, 27, 16],
-    [651, 267, 23, 14],
-  ]) {
-    oval(ground, x, y, rx + 5, ry + 5, '#4d6e58');
-    oval(ground, x, y, rx + 2, ry + 2, '#d2c49a');
-    oval(ground, x, y, rx, ry, '#1f596c');
-    oval(ground, x, y - 2, rx - 2, ry - 3, '#22aebb');
-    oval(ground, x, y + 1, rx - 4, ry - 4, '#89edd1', 1);
-  }
+  drawBasin(110, 274, 27, 16);
+  drawBasin(651, 267, 23, 14);
   for (let i = 0; i < 3; i++) {
     const x = 650 + i * 11;
     oval(ground, x, 246, 5, 4, '#d0c49b');
@@ -910,6 +902,14 @@ function infrastructure() {
   );
 }
 
+function drawBasin(x, y, rx, ry) {
+  oval(ground, x, y, rx + 5, ry + 5, '#4d6e58');
+  oval(ground, x, y, rx + 2, ry + 2, '#d2c49a');
+  oval(ground, x, y, rx, ry, '#1f596c');
+  oval(ground, x, y - 2, rx - 2, ry - 3, '#22aebb');
+  oval(ground, x, y + 1, rx - 4, ry - 4, '#89edd1', 1);
+}
+
 const art = createAtlasArt();
 drawDesert();
 drawCityGround();
@@ -924,6 +924,10 @@ for (let i = buildings.length - 1; i >= 0; i--) {
   if (Math.abs(x - 584) < 40 && y >= 175 && y - tall < 189 && y < 210) buildings.splice(i, 1);
 }
 ground.drawImage(art.terraces(), 0, 0);
+drawBasin(683, 268, 34, 18);
+// Open the inner bank so the marina shares water with the ferry basin.
+rect(ground, 641, 262, 25, 10, '#22aebb');
+rect(ground, 641, 271, 25, 1, '#89edd1');
 drawBuildingShadows();
 
 const skyline = buildings.map(drawBlock);
@@ -939,6 +943,7 @@ for (const [x, y, kind] of [
   [558, 240, 'low'],
   [307, 307, 'low'],
   [458, 305, 'low'],
+  [684, 284, 'marina'],
 ]) {
   skyline.push(art.landmark(x, y, kind));
 }

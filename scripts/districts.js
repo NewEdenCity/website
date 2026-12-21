@@ -58,6 +58,18 @@ const districts = [
     view: 'Looking northwest',
     detail: 'The market sits on the eastern bend of the canal, where garden produce arrives by boat.',
   },
+  {
+    id: 'east-marina',
+    name: 'East Marina',
+    x: 89,
+    y: 55,
+    heading: 'Homes on the water',
+    description:
+      'Painted houseboats line the eastern basin. Gangplanks lead to low cabins with flower boxes, rooftop solar panels and curtained windows.',
+    view: 'Looking west across the basin',
+    detail:
+      'The boats rise and fall against their mooring posts. A narrow quay connects their front doors to the rest of the city.',
+  },
 ];
 document.addEventListener('DOMContentLoaded', () => {
   const map = document.querySelector('[data-scene="atlas"]');

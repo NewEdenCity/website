@@ -10,6 +10,7 @@ function paintLandscape(scene, district) {
     heart: 203,
     'city-hall': 319,
     'canal-quarter': 810,
+    'east-marina': 487,
     gardens: 30,
     atlas: 127,
     horizon: 127,
@@ -641,6 +642,124 @@ function paintLandscape(scene, district) {
       }
     }
   }
+  function houseboat(x, y, w, hull, cabin, roof) {
+    disk(x + w * 0.5, y + 11, w * 0.55, 6, '#15455d');
+    for (let i = 0; i < 13; i++) {
+      const bow = Math.round(i * 0.65 + i * i / 34);
+      const stern = Math.round(i * i / 32);
+      box(x + bow, y + i, w - bow - stern, 1, i < 2 ? '#ffe4aa' : i < 8 ? hull : '#243c46');
+    }
+
+    const left = x + 17, right = x + w - 24;
+    const top = y - (y < 260 ? 26 : 30);
+    box(left, top, right - left, y - top - 1, cabin);
+    box(left, y - 10, right - left, 7, '#aa6550');
+    for (let i = left + 6; i < right - 13; i += 17) {
+      box(i - 2, top + 5, 14, 13, '#fff0bd');
+      box(i, top + 7, 10, 9, '#224952');
+      box(i, top + 7, 2, 7, '#64a6a4');
+      box(i + 5, top + 7, 1, 9, '#68a6a5');
+      windows.push([i + 2, top + 8, 3, 6], [i + 6, top + 8, 4, 6]);
+    }
+    box(right - 10, top + 5, 9, y - top - 6, '#265555');
+    box(right - 4, y - 11, 2, 2, '#ffc978');
+    for (let i = 0; i < 8; i++) box(left - i, top - 6 + i, right - left + 2 * i, 1, roof);
+    box(left - 8, top + 1, right - left + 16, 2, '#ffe2ac');
+    box(left + 8, top - 16, 5, 11, '#6d4b44');
+    box(left + 7, top - 17, 7, 2, '#c78d68');
+    solar(right - 27, top - 3, 22);
+    for (const end of [x + 8, x + w - 11]) {
+      box(end, y - 8, 3, 18, '#7b533b');
+      box(end, y - 8, 2, 3, '#ffe1a0');
+      box(end - 1, y + 1, 5, 3, '#514f3e');
+    }
+    box(left + 2, y - 13, 14, 4, '#a74634');
+    for (let i = 0; i < 7; i++)
+      box(left + 2 + i * 2, y - 15 - rnd(3), 2, 3, pick(['#f8cb54', '#ef8370', '#77ac4a']));
+  }
+  function marinaSkyline() {
+    // Two rows of smaller apartment blocks recede behind the quay.
+    const savedSeed = seed;
+    for (const [step, base, stone, shadow, glass] of [
+      [27, 176, '#caa48c', '#9d8280', '#8e9990'],
+      [35, 198, '#ddab81', '#a47a67', '#5f8280'],
+    ]) {
+      for (let x = -8; x < 640; x += step) {
+        const left = x + rnd(8);
+        const w = step - 8 + rnd(7);
+        const y = base - 25 - rnd(43) - 13 * Math.sin(left / 78) ** 2;
+        const side = Math.round(w * 0.25);
+        box(left, y, w, base - y, stone);
+        box(left + w - side, y, side, base - y, shadow);
+        box(left - 1, y - 2, w + 2, 2, '#eed0a6');
+        box(left + 4, y - 6, w * 0.45, 4, stone);
+        for (let floor = y + 5; floor < base - 4; floor += 7) {
+          box(left + 2, floor + 3, w - side - 3, 1, '#eacc9c');
+          for (let pane = 3; pane < w - side - 3; pane += 4)
+            box(left + pane, floor, 2, 3, glass);
+        }
+      }
+    }
+    seed = savedSeed;
+  }
+  function marina() {
+    marinaSkyline();
+    for (const [x, y, w] of [
+      [10, 167, 54], [72, 152, 49], [143, 162, 63], [241, 150, 88],
+      [345, 160, 65], [462, 156, 49], [539, 147, 63],
+    ]) {
+      block(x, y, w, 208 - y, 13);
+      if (w >= 60) garden(x, y - 3, w, 6);
+      else dome(x + w * 0.45, y - 3, w * 0.42);
+    }
+    box(0, 153, 640, 56, '#f4c38e33');
+    paving(204);
+    for (const x of [70, 216, 423, 560]) {
+      palm(x, 219, 25 + rnd(13), 4);
+      garden(x - 15, 219, 30, 5);
+    }
+    gradient(232, 360, ['#368f95', '#52bcba', '#247f91', '#17546c']);
+    for (let i = 0; i < 1100; i++)
+      box(rnd(640), 233 + rnd(113), 1 + rnd(19), 1, pick(['#8adcc455', '#dbdeb355', '#14586e44']));
+    box(0, 221, 640, 13, '#97624b');
+    box(0, 221, 640, 3, '#ffe9b0');
+    for (let x = 0; x < 640; x += 16) box(x, 226, 13, 4, '#d49f72');
+    for (const [x, y, w, hull, cabin, roof] of [
+      [12, 251, 133, '#a34939', '#e7ac75', '#633f46'],
+      [158, 266, 151, '#22696b', '#f4cf97', '#385d60'],
+      [322, 254, 145, '#32586d', '#ddb38b', '#b46047'],
+      [480, 268, 138, '#9c4c43', '#f2c184', '#334e53'],
+    ]) {
+      const gangway = x + w - 16;
+      for (let i = 0; i < y - 230; i++) {
+        const left = gangway + (y - 230 - i) * 0.43;
+        box(left, 230 + i, 10, 1, i % 4 ? '#b8845b' : '#f1d39a');
+        box(left + 10, 230 + i, 2, 1, '#6b5144');
+      }
+      houseboat(x, y, w, hull, cabin, roof);
+      for (const end of [x + 12, x + w - 20])
+        for (let i = 0; i < 11; i++)
+          box(end + i, y + 2 + Math.sin(i / 10 * Math.PI) * 3, 1, 1, '#d5b27b');
+    }
+    for (const x of [148, 312, 473]) {
+      box(x, 208, 2, 15, '#634947');
+      box(x - 2, 205, 6, 4, '#a78a61');
+      box(x - 3, 204, 8, 2, '#debd84');
+    }
+  }
+  function marinaQuay() {
+    for (let x = 0; x < 640; x++) {
+      const y = 344 - 12 * ((x - 320) / 320) ** 2;
+      box(x, y, 1, 360 - y, '#a27156');
+      box(x, y, 1, 2, '#f9d99d');
+      if (x % 18 < 15) box(x, y + 5, 1, 3, '#d9af7a');
+    }
+    for (const x of [28, 121, 519, 610]) {
+      box(x, 330, 5, 22, '#634947');
+      box(x - 1, 330, 7, 3, '#dfbc81');
+      if (x === 28 || x === 610) garden(x - 21, 354, 42, 7);
+    }
+  }
   const mills = [
     [371, 93],
     [427, 127],
@@ -663,6 +782,7 @@ function paintLandscape(scene, district) {
   } else if (district === 'heart') court();
   else if (district === 'canal-quarter') market();
   else if (district === 'city-hall') cityHall();
+  else if (district === 'east-marina') marina();
   else nursery();
   const front = document.createElement('canvas');
   front.width = 640;
@@ -670,6 +790,7 @@ function paintLandscape(scene, district) {
   const base = g.getImageData(0, 0, 640, 360);
   g.clearRect(0, 0, 640, 360);
   if (district === 'south-bank') foreground();
+  else if (district === 'east-marina') marinaQuay();
   else if (district === 'canal-quarter') {
     paving(325);
     for (let x = 0; x < 641; x += 33) box(x, 303, 5, 25, '#613a32');

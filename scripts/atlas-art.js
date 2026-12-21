@@ -177,6 +177,22 @@ function createAtlasArt() {
       for (let j = 0; j < 3; j++)
         box(-16 - j * 3, -4 + j * 2, 32 + j * 6, 2, j % 2 ? '#b76235' : '#ffe796');
       for (const x of [-38, 20]) garden(x, -1, 18, 3);
+    } else if (kind === 'marina') {
+      for (const [x, y, w, hull, roof] of [
+        [-18, -23, 24, '#8e4c3a', '#b86a4a'],
+        [2, -15, 23, '#226f68', '#548b81'],
+        [-11, -4, 27, '#284b68', '#aa6549'],
+      ]) {
+        box(x + 2, y + 3, w - 4, 2, '#244753');
+        box(x, y, w, 3, hull);
+        box(x + 3, y - 6, w - 8, 6, '#e3b887');
+        box(x + 2, y - 7, w - 6, 2, roof);
+        for (let i = x + 5; i < x + w - 6; i += 4) {
+          box(i, y - 4, 2, 2, '#ffdda3');
+        }
+        box(x + 3, y + 1, w - 6, 1, '#ffe0a2');
+        box(x + w - 6, y + 3, 2, 4, '#a97d56');
+      }
     } else if (kind === 'market' || kind === 'garden') {
       const r = kind === 'market' ? 16 : 20;
       pavilion(-25, -14, 10);

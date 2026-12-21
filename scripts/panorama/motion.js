@@ -20,10 +20,18 @@
   const glow = (x, y, r, c) => paintGlow(g, x, y, r, c);
   const darkMode = () => ['night', 'sundown'].includes(CityLight.mode);
   const bank = district === 'south-bank',
-    canal = district === 'canal-quarter';
+    canal = district === 'canal-quarter',
+    marina = district === 'east-marina';
   let roofLights, hallLights;
 
   function paintStreetLights(ctx) {
+    if (marina) {
+      for (const x of [148, 312, 473]) {
+        paintGlow(ctx, x + 1, 207, 11, '#ffb34e88');
+        paintBox(ctx, x - 1, 206, 4, 3, '#ffe8aa');
+      }
+      return;
+    }
     for (let x = 14; x < 640; x += 26) {
       const y = bank || canal ? 257 : district === 'heart' ? 262 : 248;
       if (district === 'city-hall' && Math.abs(x - 320) < 100) continue;
@@ -147,6 +155,22 @@
       const w = Math.round(5 * Math.sin(t * 2 + j * 63));
       if (w > 0) box(x + Math.sin(j + t) * 3, y, w, 1, '#fffbd9bb');
     }
+  }
+  function marinaWater(t, dark) {
+    for (let i = 0; i < 85; i++) {
+      const y = 283 + (i * 13) % 56;
+      const x = (i * 127 + t * (2 + i % 3)) % 650;
+      const glint = Math.sin(i * 19 + t * 1.4);
+      if (glint > 0) box(x, y, 2 + glint * (3 + i % 8), 1, dark ? '#79c6be55' : '#c7efd288');
+    }
+    if (dark) {
+      for (let i = 0; i < 38; i++) {
+        const x = 33 + (i * 53) % 552 + 3 * Math.sin(i + t * 2);
+        const y = 282 + (i * 17) % 36;
+        if (Math.cos(t + i) > -0.2) box(x, y, 2 + i % 6, 1, '#ffbf6266');
+      }
+    }
+    ferry(t * 0.63 + 13, 318);
   }
   function ferry(t, level) {
     const x = Math.round((t * 14 + 242) % 720) - 40,
@@ -404,9 +428,11 @@
         ferry(t * 0.78 + 21, 310);
         g.restore();
       }
-    } else if (district === 'heart') fountain(t);
+    } else if (marina) marinaWater(t, dark);
+    else if (district === 'heart') fountain(t);
     else if (district === 'city-hall') councilSquare(t, dark);
-    else for (const [x, y] of mills) rotor(x, y, 40, t * 0.65 + x, dark ? '#9aaece' : '#fff0c1');
+    else if (district === 'gardens')
+      for (const [x, y] of mills) rotor(x, y, 40, t * 0.65 + x, dark ? '#9aaece' : '#fff0c1');
     g.drawImage(trees, 0, 0);
     if (canal) walkers(t, 340);
     if (district === 'heart' || district === 'city-hall') walkers(t, 283);
@@ -440,7 +466,7 @@
       // Street lamps are below the stars and behind the moving reflections.
       paintStreetLights(background.getContext('2d'));
       if (district === 'city-hall') hallLights ??= lampLayer(230, paintHallLights);
-      else roofLights ??= lampLayer(250, paintRoofLights);
+      else if (!marina) roofLights ??= lampLayer(250, paintRoofLights);
     }
     draw(time);
   }

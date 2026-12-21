@@ -119,12 +119,6 @@ html[data-travel] .pin {
 .pin[data-scene-link='city-hall'] span {
   bottom: calc(50% + clamp(26px, 7vw, 105px));
 }
-@media (max-width: 670px) {
-  nav a:last-child {
-    grid-column: 1 / -1;
-    text-align: center;
-  }
-}
 .pin[data-scene-link='city-hall']::after {
   top: 66%;
 }
@@ -137,4 +131,18 @@ html[data-travel] .pin {
 }
 .pin[data-scene-link='heart'] span {
   bottom: calc(100% + 6px);
+}
+.pin[data-scene-link='east-marina'] {
+  width: 11%;
+  height: 10%;
+}
+.pin[data-scene-link='east-marina'] span {
+  right: 0;
+  bottom: calc(100% + 3px);
+}
+@media (max-width: 670px) {
+  nav a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
 }

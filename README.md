@@ -11,6 +11,7 @@ Open [index.html](index.html) directly in a modern browser. No build, server, or
 | [West Gardens](gardens.html) | Glasshouses facing the western dunes |
 | [South Bank](south-bank.html) | The original panorama looking north across the water |
 | [Canal Quarter](canal-quarter.html) | The market looking northwest toward the distant tower |
+| [East Marina](east-marina.html) | Houseboats moored along the eastern basin |
 
 ## Project layout
 

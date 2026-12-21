@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="An animated pixel art panorama of the city, a solarpunk city built in the desert."
+      data-city-description="An animated pixel art panorama of {city}, a solarpunk city built in the desert."
+    />
+    <title data-city-name="East Marina · {city}">East Marina</title>
+    <script src="scripts/city-name.js"></script>
+    <link rel="stylesheet" href="styles/panorama.css" />
+    <link rel="stylesheet" href="styles/scene-transition.css" />
+    <link rel="stylesheet" href="styles/city-light.css" />
+    <link rel="stylesheet" href="styles/city-notes.css" />
+    <script src="scripts/city-notes.js"></script>
+    <script src="scripts/districts.js"></script>
+    <script src="scripts/city-light.js"></script>
+    <script src="scripts/scene-transition.js"></script>
+  </head>
+  <body data-district="east-marina">
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor">
+            <path
+              d="M21 1 23 14 35 7 28 19 41 21 28 23 35 35 23 28 21 41 19 28 7 35 14 23 1 21 14 19 7 7 19 14Z"
+            />
+            <circle cx="21" cy="21" r="6" fill="currentColor" />
+          </svg>
+          <div>
+            <h1 data-city-name="{city}">New Eden</h1>
+            <p>East Marina</p>
+          </div>
+        </div>
+        <div class="view-controls">
+          <span data-city-light-control></span>
+          <span data-city-notes-toggle></span>
+          <button id="motion" type="button">Pause</button>
+        </div>
+      </header>
+      <section data-scene="street">
+        <canvas width="640" height="360" role="img"></canvas>
+        <article id="panorama-notes" class="city-notes" data-city-notes>
+          <h2></h2>
+          <p></p>
+          <div class="project"><strong></strong></div>
+        </article>
+      </section>
+      <footer>
+        <nav aria-label="Explore New Eden">
+          <a href="index.html" data-scene-link="east-marina">← City Atlas</a>
+        </nav>
+        <span data-city-clock></span>
+      </footer>
+    </main>
+    <script src="scripts/panorama/landscape.js"></script>
+    <script src="scripts/panorama/motion.js"></script>
+  </body>
+</html>
