@@ -1,0 +1,25 @@
+# New Eden
+
+Open [index.html](index.html) directly in a modern browser. No build, server, or network access is required. Hover or focus a district to highlight it, then click, tap, or press Enter to zoom in. On narrow screens, swipe across a street scene to see its edges. Use City Atlas to zoom back out.
+
+## Cameras
+
+| District | View |
+| --- | --- |
+| [City Heart](heart.html) | The tower base, turbine court and fountain |
+| [West Gardens](gardens.html) | Glasshouses facing the western dunes |
+| [South Bank](south-bank.html) | The original panorama looking north across the water |
+| [Canal Quarter](canal-quarter.html) | The market looking northwest toward the distant tower |
+
+## Project layout
+
+- [districts.js](scripts/districts.js) defines the district names, notes, file stems and map coordinates. [scene-transition.js](scripts/scene-transition.js) uses those coordinates for both directions of travel.
+- [atlas.js](scripts/atlas.js) draws the bird’s-eye transit simulation. [atlas-art.js](scripts/atlas-art.js) adds the sandstone cliffs, waterfalls, landmarks, foreground and street lighting. The old [atlas.html](atlas.html) URL redirects to the map.
+- [landscape.js](scripts/panorama/landscape.js) draws seeded 640 × 360 scenery and foreground layers. The atlas also uses its desert, domes and sun tower.
+- [motion.js](scripts/panorama/motion.js) caches street lighting and animates the moving elements. The street pages select their camera with the body’s data-district attribute.
+
+## Checks
+
+Auto follows the Jerusalem clock. To preview lighting, append `?light=daylight`, `?light=sunset`, `?light=sundown` or `?light=night` to a page URL. A selection carries to the next scene.
+
+Check each district from the map and back. Try notes, pause and resume, keyboard navigation and a narrow viewport. Reduced motion starts each canvas paused and skips camera transitions.
