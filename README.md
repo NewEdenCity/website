@@ -6,6 +6,7 @@ Open [index.html](index.html) directly in a modern browser. No build, server, or
 
 | District | View |
 | --- | --- |
+| [City Hall](city-hall.html) | Council Square, the clock tower and reflecting pool |
 | [City Heart](heart.html) | The tower base, turbine court and fountain |
 | [West Gardens](gardens.html) | Glasshouses facing the western dunes |
 | [South Bank](south-bank.html) | The original panorama looking north across the water |

@@ -918,6 +918,11 @@ ground.drawImage(art.promenade(), 0, 0);
 populateCity();
 buildVillaDistrict();
 infrastructure();
+// Keep the hall's approach clear of the apartment rows in front of it.
+for (let i = buildings.length - 1; i >= 0; i--) {
+  const { x, y, tall } = buildings[i];
+  if (Math.abs(x - 584) < 40 && y >= 175 && y - tall < 189 && y < 210) buildings.splice(i, 1);
+}
 ground.drawImage(art.terraces(), 0, 0);
 drawBuildingShadows();
 
@@ -925,6 +930,7 @@ const skyline = buildings.map(drawBlock);
 skyline.push(drawTower(), art.court());
 const foreground = art.foreground();
 for (const [x, y, kind] of [
+  [584, 183, 'city-hall'],
   [114, 260, 'garden'],
   [622, 264, 'market'],
   [239, 184, 'high'],
@@ -999,7 +1005,8 @@ function drawFerry(g, x, y, angle, large) {
 }
 
 function trainPosition(time) {
-  let remaining = time % railPeriod;
+  // The last stop has a longer layover during night service.
+  let remaining = time % (railPeriod + (CityLight.isNight ? 12 : 0));
   for (const [i, station] of stations.entries()) {
     if (remaining < station.wait) return station.angle;
     remaining -= station.wait;
@@ -1040,14 +1047,18 @@ function drawTrain(g, x, y, angle, compression, car) {
 
 function drawPeople(time) {
   for (let i = 0; i < 26; i++) {
+    if (CityLight.isNight && i % 4 >= 2) continue;
     const distance = 48 + ((i * 19 + ((time * (i % 2 ? 3 : -2)) % 474) + 474) % 474);
     const [x, y] = alongCanal(distance);
     const side = i % 2 ? -1 : 1;
     if (Math.abs(urbanRadius(x, y + side * 11) - railRadius) < 6) continue;
-    const step = Math.floor(time * 6 + i) % 2;
-    rect(ctx, x + step, y + side * 11 + 2, 1, 1, '#364b46');
-    rect(ctx, x, y + side * 11, 2, 2, ['#efce8d', '#a8d09d', '#cb8f7a', '#b9c9d5'][i % 4]);
-    rect(ctx, x, y + side * 11 - 1, 1, 1, '#e3b48e');
+    const step = Math.floor(time * 4 + i) % 2;
+    const px = Math.round(x),
+      feet = Math.round(y) + side * 11 + 2;
+    rect(ctx, px + step, feet, 1, 1, '#242334');
+    rect(ctx, px, feet - 2, 2, 2, ['#ffca65', '#50c1ab', '#ef7354', '#fff2c4'][i % 4]);
+    rect(ctx, px, feet - 4, 2, 2, '#472c32');
+    rect(ctx, px + (i % 2), feet - 3, 1, 1, '#ffb67e');
   }
 }
 
@@ -1158,6 +1169,7 @@ function draw(time) {
     { phase: 0.96 + time * 0.035, large: false },
     { phase: 4.12 + time * 0.023, large: true },
   ]) {
+    if (CityLight.isNight && !large) continue;
     const progress = (1 - Math.cos(phase)) / 2;
     const direction = Math.tanh(9 * Math.sin(phase));
     const [x, y, slope] = alongCanal(10 + progress * (canalLength - 20));

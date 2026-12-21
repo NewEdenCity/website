@@ -1,5 +1,17 @@
 const districts = [
   {
+    id: 'city-hall',
+    name: 'City Hall',
+    x: 76,
+    y: 34,
+    heading: 'Council Square',
+    description:
+      'A gold clock crowns City Hall above a palm-lined square. Sun banners hang on either side of the council chamber, reflected in a long pool.',
+    view: 'Looking northeast',
+    detail:
+      'The public galleries open onto the shaded arcades. The clock keeps New Eden time, even when you preview a different light.',
+  },
+  {
     id: 'heart',
     name: 'City Heart',
     x: 50,

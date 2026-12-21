@@ -17,7 +17,8 @@
     box(x - r, y - r, r * 2, r * 2, grad);
   }
   function train(t) {
-    const lead = 820 - ((t * 32 + 466) % 960);
+    // Leave more time between trains at night without slowing a crossing.
+    const lead = 820 - ((t * 32 + 466) % (CityLight.isNight ? 1344 : 960));
     for (let j = 0; j < 5; j++) {
       const start = Math.round(lead + j * 41);
       for (let i = 0; i < 41; i++) {
@@ -168,24 +169,136 @@
       }
     }
   }
+  // Each row is one pixel high. Hair, face and neck move as a single silhouette.
+  const heads = [
+    ['..hhhh..', '.hHHhhh.', 'hhhhhhs.', 'hhsssss.', 'hhSsseS.', '.hsssss.', '..Ssss..', '..SSs...'],
+    ['..hhhh..', '.hHHHhh.', 'hhHHhhh.', 'hhhssss.', 'hhhsseS.', 'hhsSsss.', 'hhSsss..', 'hhSSs...'],
+    ['..cccc..', '.cCCCCc.', 'hhhhhhhh', 'hhsssss.', 'hhSsseS.', '.hsssss.', '..Ssss..', '..SSs...'],
+  ];
+  const outfits = [
+    ['#f07943', '#a73b37', '#ffe19d', '#a75637'],
+    ['#f4dea0', '#be7847', '#b9623e', '#512d31'],
+    ['#3cb9aa', '#11656a', '#ffcb86', '#623230'],
+    ['#d95d78', '#862e52', '#8c462c', '#241f32'],
+    ['#8295cb', '#3d507d', '#db8657', '#462a32'],
+  ];
+  function pedestrian(i, phase) {
+    const [shirt, shadow, skin, hair] = outfits[i % outfits.length];
+    const ink = '#211f31';
+    const step = [0, 1, 2, 1, 0, -1, -2, -1][phase];
+    const lift = phase % 4 === 0 ? 1 : 0;
+    // Feet stay at pavement height while the shoulders rise on the passing step.
+    box(-5, 0, 11, 2, '#43293966');
+    for (const side of [-1, 1]) {
+      const foot = side * step;
+      const raised = side * [1, 1, 0, -1, -1, -1, 0, 1][phase] > 0 ? 1 : 0;
+      const pants = side === 1 ? '#36435a' : ink;
+      for (let j = 0; j < 6 - raised; j++) box(-1 + side * 0.5 + (foot * j) / 5, -6 + j, 2, 1, pants);
+      box(-1 + side * 0.5 + foot, -1 - raised, 3, 1, ink);
+    }
+    g.translate(0, -lift);
+    box(1 + step, -12, 2, 5, shadow);
+    box(1 + step, -8, 2, 2, skin);
+    box(-3, -13, 6, 8, shadow);
+    box(-2, -14, 4, 2, shirt);
+    box(-1, -13, 4, 7, shirt);
+    box(2, -12, 1, 4, '#fff2b655');
+    if (i % 3 === 1) box(-4, -6, 8, 2, shadow);
+    for (let j = 0; j < 5; j++) box(-3 - (step * j) / 5, -13 + j, 2, 1, shirt);
+    box(-3 - step, -9, 2, 2, skin);
+    const palette = { h: ink, H: hair, s: skin, S: '#ad5a40', e: ink, c: shadow, C: shirt };
+    const head = heads[i % heads.length];
+    for (let row = 0; row < head.length; row++) {
+      for (let col = 0; col < head[row].length; col++) {
+        const color = palette[head[row][col]];
+        if (color) box(col - 3, row - 21, 1, 1, color);
+      }
+    }
+  }
   function walkers(t, y) {
-    for (let i = 0; i < 10; i++) {
-      const d = i % 2 ? 1 : -1;
-      const x = Math.floor((t * (8 + (i % 4)) + i * 113 + 17) % 680);
-      const foot = Math.round(Math.sin(t * 6 + i) * 2);
-      g.save();
-      g.translate(d === 1 ? x - 20 : 660 - x, y + (i % 3) * 2);
-      g.scale(d, 1);
-      box(-5, 0, 11, 2, '#5d383376');
-      box(-2 + foot, -5, 2, 6, '#283134');
-      box(1 - foot, -5, 2, 6, '#382637');
-      box(-3, -13, 6, 9, ['#ea6942', '#fff1ac', '#159599', '#b34956'][i % 4]);
-      box(-2, -18, 5, 5, '#d68050');
-      box(-3, -19, 6, 3, '#462d30');
-      box(-3, -17, 2, 4, '#462d30');
-      box(2, -16, 1, 1, '#271d22');
-      if (i % 3 === 0) box(-5, -18, 11, 2, '#faca56');
-      g.restore();
+    // Draw the far lane first, so passing figures occlude one another consistently.
+    for (let lane = 0; lane < 2; lane++) {
+      const direction = lane === 0 ? 1 : -1;
+      for (let i = lane; i < (CityLight.isNight ? 5 : 10); i += 2) {
+        const distance = t * (9 + lane) + Math.round(17 * Math.sin(i * 7 + district.length));
+        const x = Math.floor((distance + Math.floor(i / 2) * 136 + lane * 59 + 74) % 680);
+        const phase = Math.floor((distance * 8) / 12 + i) % 8;
+        g.save();
+        g.translate(direction === 1 ? x - 20 : 660 - x, y + lane * 4);
+        g.scale(direction, 1);
+        pedestrian(i, phase);
+        g.restore();
+      }
+    }
+  }
+  function councilSquare(t, dark) {
+    for (const x of [164, 476]) {
+      for (let j = 0; j < 35; j++) {
+        const y = 89 + Math.sin(j * 0.19 - t * 3) * j * 0.1;
+        box(x + j, y, 1, 16, j % 16 < 8 ? '#096066' : '#147877');
+        box(x + j, y + 14, 1, 2, '#ffb847');
+        if (Math.abs(j - 13) < 5)
+          box(
+            x + j,
+            y + 4 + Math.floor(Math.abs(j - 13) * 0.6),
+            1,
+            8 - Math.floor(Math.abs(j - 13) * 1.2),
+            '#ffdf69',
+          );
+      }
+    }
+    if (dark) {
+      for (const [x, y] of [
+        [115, 95],
+        [320, 47],
+        [525, 95],
+      ]) {
+        glow(x, y, 12, '#ffc540a8');
+        box(x - 1, y - 1, 3, 3, '#ffde69');
+      }
+      glow(320, 150, 79, '#ffa5419c');
+      glow(320, 55, 49, '#ffbc554d');
+      for (let j = -23; j <= 23; j++) {
+        const w = Math.round(Math.sqrt(529 - j * j));
+        box(320 - w, 150 + j, w * 2 + 1, 1, '#ffde87');
+      }
+      for (const x of [115, 320, 525]) {
+        glow(x, 225, 38, '#ffad4899');
+        for (let i = -1; i <= 1; i++) box(x + i * 5, 226, 2, 16, '#ffcd79');
+      }
+      for (const x of [164, 198, 232, 408, 442, 476]) {
+        glow(x, 187, 17, '#ffab5577');
+        for (let i = -1; i <= 1; i++) box(x + i * 5, 188, 2, 10, '#ffdc8a');
+      }
+    }
+    const ink = '#582e29';
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      box(319 + 20 * Math.sin(a), 149 - 20 * Math.cos(a), 2, 2, ink);
+    }
+    for (const [length, period] of [
+      [12, 720],
+      [17, 60],
+    ]) {
+      const a = (CityLight.minutes * Math.PI * 2) / period;
+      for (let j = 0; j <= length; j++) box(319 + j * Math.sin(a), 149 - j * Math.cos(a), 2, 2, ink);
+    }
+    box(318, 148, 5, 5, '#aa582c');
+    for (let j = 0; j < 54; j++) {
+      const radius = Math.round((1 - Math.abs(27 - j) / 32) * 14);
+      const shift = Math.round(4 * Math.sin(j * 3 + t * 2));
+      box(320 - radius + shift, 301 + j, radius * 2, 1, dark ? '#ffbf6377' : '#fff79d55');
+    }
+    for (let j = 0; j < 140; j++) {
+      const y = (j * 37) % 64;
+      const x = 320 + Math.sin(j * 19) * (56 + y * 0.8) + Math.sin(t * 1.6 + j) * 3;
+      box(
+        x,
+        296 + y,
+        2 + (j % 7),
+        1,
+        Math.abs(320 - x) < 19 ? '#ffe89aba' : dark ? '#74cbe560' : '#aaf4deba',
+      );
     }
   }
   function draw(t) {
@@ -204,6 +317,7 @@
         );
       for (let x = 14; x < 640; x += 26) {
         const y = bank || canal ? 257 : district === 'heart' ? 262 : 248;
+        if (district === 'city-hall' && Math.abs(x - 320) < 100) continue;
         glow(x, y, 10, '#ffa33c88');
         box(x, y - 1, 2, 2, '#fff19c');
         if (bank) {
@@ -246,12 +360,12 @@
     }
     if (bank) paintSun(g, 320, 66, 1, t);
     if (canal) paintSun(g, 205, 96, 0.52, t);
-    birds(t);
+    if (!CityLight.isNight) birds(t);
     if (bank || canal) {
       water(t);
       ferry(t, bank ? 336 : 290);
       if (bank) train(t);
-      else {
+      else if (!CityLight.isNight) {
         g.save();
         g.translate(640, 0);
         g.scale(-1, 1);
@@ -259,10 +373,11 @@
         g.restore();
       }
     } else if (district === 'heart') fountain(t);
+    else if (district === 'city-hall') councilSquare(t, dark);
     else for (const [x, y] of mills) rotor(x, y, 40, t * 0.65 + x, dark ? '#9aaece' : '#fff0c1');
     g.drawImage(trees, 0, 0);
     if (canal) walkers(t, 340);
-    if (district === 'heart') walkers(t, 283);
+    if (district === 'heart' || district === 'city-hall') walkers(t, 283);
     if (dark) fireflies(t);
   }
   const basePixels = scene.getContext('2d').getImageData(0, 0, 640, 360).data;
@@ -295,6 +410,10 @@
     playing = !playing;
     toggle();
   };
+  if (district === 'city-hall')
+    document.addEventListener('city-minute-change', () => {
+      if (!playing) draw(time);
+    });
   document.addEventListener('city-light-change', relight);
   document.addEventListener('city-moon-change', () => draw(time));
   relight();

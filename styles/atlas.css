@@ -93,16 +93,6 @@ section {
     margin: 0;
   }
 }
-.pin[data-scene-link='heart'] {
-  height: 42%;
-}
-.pin[data-scene-link='heart'] span {
-  left: 58%;
-  bottom: 42%;
-}
-.pin[data-scene-link='heart']::before {
-  inset: 0 12%;
-}
 html[data-travel] .pin {
   opacity: 0;
 }
@@ -125,4 +115,16 @@ html[data-travel] .pin {
   width: 1px;
   background: #ffe599;
   box-shadow: 1px 0 #53381e;
+}
+.pin[data-scene-link='city-hall'] span {
+  bottom: calc(50% + clamp(26px, 7vw, 105px));
+}
+@media (max-width: 670px) {
+  nav a:last-child {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+}
+.pin[data-scene-link='city-hall']::after {
+  top: 66%;
 }

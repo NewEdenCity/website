@@ -16,6 +16,7 @@ const CityLight = (() => {
   const controls = [];
   let preference;
   let active;
+  let minutes;
 
   function scheduledMode(minutes) {
     if (minutes < 6 * 60) return 'night';
@@ -32,7 +33,7 @@ const CityLight = (() => {
   function updateMoonPhase() {
     // Approximate the phase using a reference new moon and the mean synodic month.
     const reference = Date.UTC(2000, 0, 6, 18, 14);
-    const angle = (Date.now() - reference) / (86_400_000 * 29.530588853) * 2 * Math.PI;
+    const angle = ((Date.now() - reference) / (86_400_000 * 29.530588853)) * 2 * Math.PI;
     const sunX = Math.sin(angle);
     const sunZ = -Math.cos(angle);
     const radius = moon.width / 2;
@@ -41,16 +42,16 @@ const CityLight = (() => {
     // Project the same sphere for the limb and terminator, leaving its dark side transparent.
     for (let row = 0; row < moon.height; row++) {
       for (let col = 0; col < moon.width; col++) {
-        const x = (col + .5 - radius) / radius;
-        const y = (row + .5 - radius) / radius;
+        const x = (col + 0.5 - radius) / radius;
+        const y = (row + 0.5 - radius) / radius;
         const depthSquared = 1 - x * x - y * y;
         if (depthSquared <= 0) continue;
         const light = x * sunX + Math.sqrt(depthSquared) * sunZ;
         if (light <= 0) continue;
 
-        const crater = (x + .27) ** 2 + (y + .24) ** 2 < .07 ||
-          (x - .22) ** 2 + (y - .26) ** 2 < .04;
-        moonContext.fillStyle = light < .14 || crater ? '#bdccd8' : '#e8eef0';
+        const crater =
+          (x + 0.27) ** 2 + (y + 0.24) ** 2 < 0.07 || (x - 0.22) ** 2 + (y - 0.26) ** 2 < 0.04;
+        moonContext.fillStyle = light < 0.14 || crater ? '#bdccd8' : '#e8eef0';
         moonContext.fillRect(col, row, 1, 1);
       }
     }
@@ -62,7 +63,9 @@ const CityLight = (() => {
   function updateClock() {
     const time = clockFormat.format(new Date());
     const [hour, minute] = time.split(':').map(Number);
-    const mode = preference === 'auto' ? scheduledMode(hour * 60 + minute) : preference;
+    const previousMinutes = minutes;
+    minutes = hour * 60 + minute;
+    const mode = preference === 'auto' ? scheduledMode(minutes) : preference;
     const changed = mode !== active;
     active = mode;
     document.documentElement.dataset.light = mode;
@@ -74,6 +77,7 @@ const CityLight = (() => {
       if (clock.textContent !== text) clock.textContent = text;
     }
     if (changed) document.dispatchEvent(new CustomEvent('city-light-change', { detail: mode }));
+    else if (previousMinutes !== minutes) document.dispatchEvent(new Event('city-minute-change'));
   }
 
   function storedMode() {
@@ -140,10 +144,10 @@ const CityLight = (() => {
     window.setInterval(updateClock, 15_000);
   });
 
-  window.addEventListener('storage', event => {
+  window.addEventListener('storage', (event) => {
     if (event.key === storageKey) apply(event.newValue ?? 'auto', { updateUrl: true });
   });
-  window.addEventListener('pageshow', event => {
+  window.addEventListener('pageshow', (event) => {
     const stored = storedMode();
     if (event.persisted && modes.has(stored)) apply(stored, { updateUrl: true });
     else updateClock();
@@ -153,5 +157,16 @@ const CityLight = (() => {
     if (!document.hidden) updateClock();
   });
 
-  return { moon, get mode() { return active; } };
+  return {
+    moon,
+    get minutes() {
+      return minutes;
+    },
+    get isNight() {
+      return active === 'night';
+    },
+    get mode() {
+      return active;
+    },
+  };
 })();

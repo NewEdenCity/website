@@ -8,6 +8,7 @@ function paintLandscape(scene, district) {
   let seed = {
     'south-bank': 127,
     heart: 203,
+    'city-hall': 319,
     'canal-quarter': 810,
     gardens: 30,
     atlas: 127,
@@ -391,6 +392,127 @@ function paintLandscape(scene, district) {
     for (let i = 0; i < 470; i++)
       box(rnd(640), y + rnd(360 - y), rnd(13), 1, pick(['#fff6bb75', '#a7503933']));
   }
+  function cityHall() {
+    const gold = '#ffd486',
+      stone = '#efad63',
+      shade = '#91462e',
+      glass = '#163f4b';
+    function ledge(x, y, w) {
+      box(x - 3, y, w + 6, 7, shade);
+      box(x - 4, y, w + 8, 2, '#fff0ae');
+      box(x - 2, y + 3, w + 4, 2, '#f79846');
+      for (let i = x; i < x + w; i += 6) box(i, y + 6, 3, 3, gold);
+    }
+    function arch(x, y, r, h) {
+      for (const [inset, c] of [
+        [-5, shade],
+        [-4, gold],
+        [-1, '#be6c36'],
+        [1, glass],
+      ]) {
+        disk(x, y, r - inset, r - inset, c);
+        box(x - r + inset, y, 2 * (r - inset) + 1, h, c);
+      }
+      for (let i = 2 - r; i < r; i += 5) {
+        box(x + i, y, 3, h - 2, '#367879');
+        box(x + i, y, 1, h - 2, '#78bb9f');
+      }
+      box(x - r, y, 2 * r, 2, shade);
+      box(x - 2, y - r - 6, 5, 7, '#ffedaa');
+    }
+    for (const x of [0, 556]) {
+      block(x, 147, 83, 110, 15);
+      tree(x + 48, 137, 19);
+      solar(x + 6, 139, 32);
+    }
+    paving(250);
+    for (const side of [-1, 1]) {
+      const x = 320 + side * 156;
+      box(x - 91, 157, 182, 94, stone);
+      for (let i = -2; i <= 2; i++) arch(x + i * 34, 185, 10, 18);
+      ledge(x - 92, 153, 184);
+      arcade(x - 90, 198, 6);
+      garden(x - 93, 151, 186, 6);
+      for (let j = -1; j <= 1; j++) tree(x + 45 * j, 148, 10);
+      const wing = 320 + side * 205;
+      box(wing - 28, 127, 56, 124, shade);
+      box(wing - 26, 130, 48, 121, stone);
+      dome(wing, 126, 30);
+      ledge(wing - 28, 131, 56);
+      arch(wing, 163, 13, 28);
+      ledge(wing - 27, 192, 54);
+      arch(wing, 223, 13, 27);
+      box(x - 1, 86, 2, 68, shade);
+      disk(x, 85, 3, 3, gold);
+    }
+    // The clock drum and twin banners sit above the entrance loggia.
+    box(257, 105, 126, 141, shade);
+    box(261, 105, 115, 141, stone);
+    dome(320, 105, 63);
+    ledge(253, 108, 134);
+    for (const side of [-1, 1]) {
+      const x = 320 + side * 49;
+      box(x - 12, 117, 24, 116, shade);
+      box(x - 10, 117, 17, 116, gold);
+      box(x - 10, 121, 20, 60, '#0e5c60');
+      for (let j = 0; j < 10; j++) box(x - 10 + j, 181 + j, 20 - j * 2, 1, '#0e5c60');
+      for (let k = 0; k < 8; k++)
+        for (let r = 5; r <= 8; r++)
+          box(x + Math.cos((k * Math.PI) / 4) * r, 148 + Math.sin((k * Math.PI) / 4) * r, 1, 1, gold);
+      disk(x, 148, 4, 4, '#ffcd53');
+    }
+    for (const [r, c] of [
+      [32, shade],
+      [30, gold],
+      [28, glass],
+      [25, '#f7bc58'],
+      [23, '#fff1b6'],
+    ])
+      disk(320, 150, r, r, c);
+    ledge(250, 183, 140);
+    arch(320, 217, 21, 28);
+    for (let i = 0; i < 5; i++) {
+      const x = 252 + i * 33;
+      if (i === 2) continue;
+      box(x - 6, 193, 15, 51, shade);
+      box(x - 5, 193, 10, 51, '#ffda88');
+      box(x - 4, 193, 3, 51, '#fff1bc');
+      for (const y of [192, 236]) ledge(x - 7, y, 15);
+    }
+    for (let j = 0; j < 7; j++) {
+      box(236 - j * 5, 244 + j * 4, 168 + j * 10, 4, shade);
+      box(236 - j * 5, 244 + j * 4, 168 + j * 10, 2, '#ffe7a4');
+    }
+    for (let j = 0; j < 70; j++) {
+      const w = 62 + j * 0.88;
+      box(320 - w - 8, 292 + j, w * 2 + 16, 1, shade);
+      box(320 - w - 5, 292 + j, w * 2 + 10, 1, gold);
+      box(320 - w, 292 + j, w * 2, 1, j < 4 ? glass : '#23959f');
+      box(320 - w * 0.45, 292 + j, w * 0.9, 1, '#55cfc1');
+      box(320 - 7 - rnd(9), 292 + j, 15 + rnd(16), 1, '#ffda8188');
+    }
+    for (const side of [-1, 1]) {
+      for (const [d, h, y] of [
+        [295, 158, 279],
+        [224, 103, 268],
+        [161, 66, 270],
+        [268, 109, 339],
+      ]) {
+        const x = 320 + side * d;
+        palm(x, y, h, -side * 13);
+        garden(x - 26, y - 3, 52, 10);
+        box(x - 27, y, 54, 8, shade);
+        box(x - 28, y, 56, 3, gold);
+      }
+      for (let j = 0; j < 40; j++) {
+        const x = 320 + side * (85 + j * 2.6),
+          y = 302 + j * 1.6;
+        bush(x, y, 7 + rnd(6));
+        for (let k = 0; k < 6; k++)
+          box(x + rnd(12) - 6, y - rnd(10), 2, 2, pick(['#ffa02e', '#fb6051', '#fff295']));
+      }
+    }
+  }
   function court() {
     for (const x of [0, 83, 468, 555]) {
       const y = x === 0 || x === 555 ? 81 : 144;
@@ -540,6 +662,7 @@ function paintLandscape(scene, district) {
     viaduct();
   } else if (district === 'heart') court();
   else if (district === 'canal-quarter') market();
+  else if (district === 'city-hall') cityHall();
   else nursery();
   const front = document.createElement('canvas');
   front.width = 640;

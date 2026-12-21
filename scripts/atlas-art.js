@@ -156,7 +156,28 @@ function createAtlasArt() {
     // Sprite origin is the bottom center of the building.
     g.save();
     g.translate(80, 115);
-    if (kind === 'market' || kind === 'garden') {
+    if (kind === 'city-hall') {
+      disk(0, -2, 42, 10, '#945638');
+      disk(0, -3, 41, 9, '#ffca7e');
+      disk(0, 3, 13, 2, '#349f9b');
+      for (const side of [-1, 1]) {
+        pavilion(side * 26, -15, 11);
+        palm(side * 40, 0, 23, side * 3);
+      }
+      box(-15, -45, 31, 44, '#9b5031');
+      box(-13, -45, 24, 44, '#ffcb74');
+      dome(0, -45, 14);
+      for (const x of [-13, 10]) box(x, -40, 4, 31, '#116a69');
+      disk(0, -30, 10, 10, '#7c422a');
+      disk(0, -30, 8, 8, '#ffdda3');
+      box(0, -36, 1, 7, '#3b3431');
+      box(0, -30, 5, 1, '#3b3431');
+      disk(0, -12, 6, 6, '#204352');
+      box(-6, -12, 13, 12, '#204352');
+      for (let j = 0; j < 3; j++)
+        box(-16 - j * 3, -4 + j * 2, 32 + j * 6, 2, j % 2 ? '#b76235' : '#ffe796');
+      for (const x of [-38, 20]) garden(x, -1, 18, 3);
+    } else if (kind === 'market' || kind === 'garden') {
       const r = kind === 'market' ? 16 : 20;
       pavilion(-25, -14, 10);
       pavilion(24, -14, 11);
@@ -407,14 +428,15 @@ function createAtlasArt() {
           rect(ctx, x + u, y + offset, 1 + (i % 4), 1, dark ? '#78d8ea77' : '#a2fff0aa');
       }
     }
-    for (let i = 0; i < 7; i++) {
-      const x = ((t * 9 + 67 + i * 10) % 825) - 30,
-        y = 32 + Math.sin(i + t * 0.45) * 3 - Math.abs(i - 3) * 3;
-      const wing = Math.round(Math.sin(t * 4 + i));
-      rect(ctx, x, y, 1, 1, '#263242');
-      rect(ctx, x - 2, y - wing, 2, 1, '#263242');
-      rect(ctx, x + 1, y - wing, 2, 1, '#263242');
-    }
+    if (!CityLight.isNight)
+      for (let i = 0; i < 7; i++) {
+        const x = ((t * 9 + 67 + i * 10) % 825) - 30,
+          y = 32 + Math.sin(i + t * 0.45) * 3 - Math.abs(i - 3) * 3;
+        const wing = Math.round(Math.sin(t * 4 + i));
+        rect(ctx, x, y, 1, 1, '#263242');
+        rect(ctx, x - 2, y - wing, 2, 1, '#263242');
+        rect(ctx, x + 1, y - wing, 2, 1, '#263242');
+      }
     if (dark)
       for (const [x, y] of lamps) {
         rect(ctx, x, y, 2, 1, '#fff2a1');
