@@ -1,0 +1,128 @@
+main {
+  width: min(94vw, 1400px, max(880px, calc(157svh - 246px)));
+}
+#city {
+  width: 100%;
+  filter: saturate(1.07) contrast(1.04);
+}
+section {
+  isolation: isolate;
+  overflow: visible;
+}
+.pin {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 25%;
+  height: 25%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  outline: none;
+  border-radius: 50%;
+}
+.pin::before,
+.pin::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.pin::before {
+  inset: 10% 3%;
+  border: 2px solid #ffdc7f;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 35px #ffd45b88,
+    0 0 12px #fff3a788;
+  background: #f9c44726;
+  opacity: 0;
+}
+.pin::after {
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff4bf;
+  background: #df9123;
+  transform: rotate(45deg);
+  box-shadow:
+    0 0 0 2px #4d341e,
+    0 0 14px #ffe599;
+}
+.pin span {
+  position: absolute;
+  bottom: calc(50% + 17px);
+  white-space: nowrap;
+  padding: 7px 12px;
+  background: #102727f5;
+  box-shadow: 0 3px 0 #15252388;
+  border: 1px solid #dfbf77;
+  color: #fff4d1;
+  font:
+    600 clamp(12px, 1.1vw, 16px) Georgia,
+    serif;
+}
+.pin:is(.active, :focus-visible)::before {
+  opacity: 1;
+}
+.pin:is(.active, :focus-visible) span {
+  background: #ffdf91;
+  color: #152724;
+  border-color: #fff1b7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pin::before,
+  .pin span {
+    transition: all 0.2s;
+  }
+  .pin.active span {
+    transform: translateY(-4px);
+  }
+}
+@media (max-width: 670px) {
+  .pin span {
+    font-size: 11px;
+    padding: 4px 5px;
+    bottom: calc(50% + 11px);
+  }
+  .pin:after {
+    width: 6px;
+    height: 6px;
+  }
+  section .city-notes {
+    position: absolute;
+    max-height: 85%;
+    margin: 0;
+  }
+}
+.pin[data-scene-link='heart'] {
+  height: 42%;
+}
+.pin[data-scene-link='heart'] span {
+  left: 58%;
+  bottom: 42%;
+}
+.pin[data-scene-link='heart']::before {
+  inset: 0 12%;
+}
+html[data-travel] .pin {
+  opacity: 0;
+}
+@media (max-width: 670px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 28px;
+  }
+}
+.pin[data-scene-link='gardens'] span {
+  bottom: calc(50% + clamp(24px, 5vw, 72px));
+}
+.pin[data-scene-link='gardens'] span::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: calc(clamp(24px, 5vw, 72px) - 7px);
+  width: 1px;
+  background: #ffe599;
+  box-shadow: 1px 0 #53381e;
+}

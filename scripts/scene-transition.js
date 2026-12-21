@@ -2,19 +2,23 @@
   const page = document.documentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const arrivalMarker = '#scene-arrival';
-  const heartMarker = '#scene-arrival-heart';
+  function aim(id) {
+    const district = districts.find((d) => d.id === id);
+    if (!district) return;
+    page.style.setProperty('--focus', district.x + '% ' + district.y + '%');
+    page.style.setProperty('--offset', 50 - district.x + '%, ' + (50 - district.y) + '%');
+  }
   let departureTimer;
 
   function clearTravel() {
     delete page.dataset.travel;
-    delete page.dataset.quarter;
   }
 
   // Set the arrival state in the head so the first frame starts under the veil.
-  if (location.hash === arrivalMarker || location.hash === heartMarker) {
+  if (location.hash.startsWith(arrivalMarker)) {
     if (!reducedMotion.matches) {
       page.dataset.travel = 'arriving';
-      if (location.hash === heartMarker) page.dataset.quarter = 'heart';
+      aim(location.hash.slice(arrivalMarker.length + 1));
     }
     try {
       const current = new URL(location.href);
@@ -25,14 +29,23 @@
     }
   }
 
-  document.addEventListener('animationend', event => {
+  document.addEventListener('animationend', (event) => {
     if (event.animationName === 'camera-arrive') clearTravel();
   });
 
-  document.addEventListener('click', event => {
+  document.addEventListener('click', (event) => {
     const link = event.target.closest('a[data-scene-link]');
-    if (!link || reducedMotion.matches || event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (
+      !link ||
+      reducedMotion.matches ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
 
     const scene = document.querySelector('[data-scene]');
     if (!scene) return;
@@ -41,8 +54,8 @@
 
     const destination = new URL(link.href);
     const quarter = link.dataset.sceneLink;
-    destination.hash = quarter === 'heart' ? heartMarker : arrivalMarker;
-    if (quarter === 'heart') page.dataset.quarter = 'heart';
+    destination.hash = arrivalMarker + '-' + quarter;
+    aim(quarter);
 
     function navigate() {
       clearTimeout(departureTimer);
@@ -57,10 +70,10 @@
     scene.addEventListener('animationend', depart);
     page.dataset.travel = 'leaving';
     // Fall back to the link if the animation is canceled or styles fail to load.
-    departureTimer = setTimeout(navigate, 460);
+    departureTimer = setTimeout(navigate, 760);
   });
 
-  window.addEventListener('pageshow', event => {
+  window.addEventListener('pageshow', (event) => {
     if (event.persisted) clearTravel();
   });
 })();

@@ -1,0 +1,65 @@
+[data-scene='atlas'] {
+  --camera-origin: var(--focus, 50% 50%);
+  --camera-near: translate(var(--offset, 0%, 0%)) scale(3.8);
+}
+[data-scene='street'] {
+  --camera-origin: 50% 55%;
+  --camera-near: translateY(3%) scale(0.78);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-travel] {
+    overflow-x: clip;
+  }
+
+  html[data-travel]::after {
+    content: '';
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    background: #182924;
+    pointer-events: none;
+  }
+
+  html[data-travel] [data-scene] {
+    transform-origin: var(--camera-origin);
+  }
+
+  html[data-travel='leaving']::after {
+    animation: travel-cover 610ms ease-in both;
+  }
+
+  html[data-travel='leaving'] [data-scene] {
+    animation: camera-depart 610ms cubic-bezier(0.42, 0, 0.66, 1) both;
+  }
+
+  html[data-travel='arriving']::after {
+    animation: travel-cover 520ms ease-out reverse both;
+  }
+
+  html[data-travel='arriving'] [data-scene] {
+    animation: camera-arrive 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes travel-cover {
+    0%,
+    28% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes camera-depart {
+    to {
+      transform: var(--camera-near);
+    }
+  }
+
+  @keyframes camera-arrive {
+    from {
+      transform: var(--camera-near);
+    }
+  }
+}

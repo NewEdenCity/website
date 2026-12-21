@@ -1,9 +1,9 @@
 const notesPreference = 'new-eden:show-city-notes';
 
 document.addEventListener('DOMContentLoaded', () => {
-  let visible = true;
+  let visible = false;
   try {
-    visible = localStorage.getItem(notesPreference) !== 'hidden';
+    visible = localStorage.getItem(notesPreference) === 'shown';
   } catch {
     // The local page still works when storage is disabled.
   }

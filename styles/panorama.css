@@ -1,0 +1,149 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 40%, #203936, #0b191b 80%);
+  color: #fff2ce;
+  font: 14px system-ui;
+}
+main {
+  width: min(94vw, 1480px, max(900px, calc(177svh - 285px)));
+}
+header,
+footer,
+.brand,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+header,
+footer {
+  justify-content: space-between;
+}
+header {
+  margin: 20px 0;
+}
+svg {
+  width: 53px;
+  color: #ffce72;
+}
+h1 {
+  font:
+    bold clamp(32px, 3vw, 46px)/1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+header p,
+[data-city-clock] {
+  text-transform: uppercase;
+  font: 11px monospace;
+  letter-spacing: 0.18em;
+  color: #edc27a;
+  margin: 6px 0 0;
+}
+section {
+  position: relative;
+  box-shadow:
+    0 0 0 1px #e5bf74,
+    0 0 0 5px #142628,
+    0 0 0 6px #9d825261,
+    0 22px 60px #0006;
+}
+canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+body .view-controls :is(button, select) {
+  border: 1px solid #53655b;
+  color: #f5e8c5;
+  background: #162927;
+  cursor: pointer;
+  padding: 0 13px;
+  height: 36px;
+  font: 500 13px system-ui;
+}
+body .view-controls :is(button, select):hover {
+  border-color: #efc575;
+}
+#motion:before {
+  content: 'Ⅱ';
+  color: #ffcb6b;
+  margin-right: 8px;
+}
+#motion.paused:before {
+  content: '▶';
+}
+footer {
+  margin: 22px 0 24px;
+}
+nav {
+  gap: clamp(12px, 3vw, 42px);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  font:
+    16px Georgia,
+    serif;
+}
+a:after {
+  content: ' ↗';
+  color: #eac279;
+}
+a:hover {
+  color: #ffcb6b;
+}
+[data-city-clock] {
+  margin: 0;
+  color: #a6bcb0;
+  letter-spacing: 0.09em;
+}
+@media (max-width: 670px) {
+  main {
+    width: 92vw;
+  }
+  header,
+  footer {
+    justify-content: center;
+  }
+  body .view-controls :is(button, select) {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  a {
+    font-size: 14px;
+  }
+  section {
+    overflow: auto;
+  }
+  canvas {
+    width: 165%;
+    max-width: none;
+  }
+  section .city-notes {
+    position: sticky;
+    left: 8px;
+    bottom: 8px;
+    margin-top: -210px;
+    height: 202px;
+    width: 80vw;
+  }
+}
+nav {
+  justify-content: center;
+  row-gap: 12px;
+}
+nav a:first-child[href^='index.html'] {
+  color: #ffcf77;
+}
+nav a:first-child[href^='index.html']:after {
+  content: none;
+}

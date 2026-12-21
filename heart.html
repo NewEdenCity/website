@@ -1,226 +1,61 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-city-name="City Heart · {city}">City Heart</title>
-  <script src="city-name.js"></script>
-  <link rel="stylesheet" href="street-scene.css">
-  <link rel="stylesheet" href="scene-transition.css">
-  <link rel="stylesheet" href="city-light.css">
-  <link rel="stylesheet" href="city-notes.css">
-  <script src="city-notes.js"></script>
-  <script src="city-light.js"></script>
-  <script src="scene-transition.js"></script>
-  <style>
-    .heart-scene .city { inset: auto 0 16%; padding-inline: 3%; height: 25%; z-index: 2; }
-    .heart-scene .building-gap { flex: 3.45; }
-    .power-tower {
-      position: absolute;
-      inset: 0 29% 16%;
-      z-index: 1;
-      filter: drop-shadow(7px 5px #203b3e90);
-    }
-    .tower-shell, .tower-glass {
-      position: absolute; inset: 0;
-    }
-    .tower-shell {
-      background: linear-gradient(90deg, #f8deaa 0 28%, #c3c4a0 33% 58%, #6f9187 68% 89%, #486d6b);
-      clip-path: polygon(0 100%, 0 90%, 7% 90%, 7% 84%, 16% 84%, 16% 76%, 23% 76%, 26% 59%, 28% 39%, 28% 11%, 25% 11%, 25% 7%, 32% 7%, 32% 4%, 68% 4%, 68% 7%, 75% 7%, 75% 11%, 72% 11%, 72% 39%, 74% 59%, 77% 76%, 84% 76%, 84% 84%, 93% 84%, 93% 90%, 100% 90%, 100% 100%);
-    }
-    .tower-glass {
-      background: repeating-linear-gradient(0deg, #305b64 0 1px, transparent 1px 5px, #bce3c87a 5px 6px),
-                  linear-gradient(90deg, #47695e, #739079 33%, #889d80 55%, #506a60 73%, #405b53);
-      clip-path: polygon(23% 83%, 30% 64%, 34% 39%, 34% 12%, 66% 12%, 66% 39%, 70% 64%, 77% 83%);
-    }
-    .tower-vents {
-      position: absolute; inset: 9% 29% auto; height: 7%;
-      background: repeating-linear-gradient(0deg, #46615d 0 2px, #a5bba4 2px 3px);
-      border: 2px solid #d5d4ac;
-    }
-    .tower-solar {
-      position: absolute; top: var(--height); inset-inline: var(--inset);
-      height: 9%; border: 1px solid #b2ccae;
-      background:
-        repeating-linear-gradient(90deg, transparent 0 9px, #86adb0 9px 10px),
-        repeating-linear-gradient(0deg, #2f516c 0 5px, #608b9e 5px 6px);
-      box-shadow: 0 2px #344c4c;
-    }
-    .tower-garden {
-      position: absolute; top: var(--height); inset-inline: var(--inset);
-      height: clamp(7px, 2vw, 23px);
-      border-bottom: 2px solid #e1cc9a;
-      background: repeating-linear-gradient(90deg, #4a784b 0 7px, #7a9e51 7px 12px, #a0b866 12px 17px);
-      clip-path: polygon(0 58%, 5% 58%, 5% 20%, 14% 20%, 14% 0, 25% 0%, 25% 46%, 34% 46%, 34% 15%, 50% 15%, 50% 51%, 58% 51%, 58% 7%, 70% 7%, 70% 35%, 81% 35%, 81% 17%, 92% 17%, 92% 46%, 100% 46%, 100% 100%, 0 100%);
-    }
-    .tower-buttresses {
-      position: absolute; inset: 9% 0 5%;
-      background: linear-gradient(90deg, #f8dfaf 11%, #c8cba5 24%, #edf0c4 35%, #79a396 65%, #b8c5a0 73%, #476d6d 95%);
-      clip-path: polygon(3% 100%, 3% 96%, 16% 96%, 24% 82%, 29% 54%, 31% 0, 34% 0, 33% 54%, 29% 83%, 23% 96%, 77% 96%, 71% 83%, 67% 54%, 66% 0, 69% 0, 71% 54%, 76% 82%, 84% 96%, 97% 96%, 97% 100%);
-    }
-    .tower-crown {
-      position: absolute; inset: auto 47% 96%; height: 5%;
-      border-bottom: 2px solid #e6ce9c;
-      background: #efdaaa;
-      clip-path: polygon(40% 0, 60% 0, 60% 63%, 100% 63%, 100% 100%, 0 100%, 0 63%, 40% 63%);
-    }
-    .tower-ring {
-      position: absolute; inset: var(--height) var(--inset) auto;
-      height: clamp(4px, 1vw, 11px);
-      border-top: 2px solid #f6dbab;
-      background: repeating-linear-gradient(90deg, #efd39a 0 3px, #4a726e 3px 8px);
-      box-shadow: 0 2px #315658;
-    }
-    .tower-plinth {
-      position: absolute; inset: auto 2% 0; height: 13%;
-      display: flex; justify-content: space-evenly; align-items: center;
-      background: repeating-linear-gradient(90deg, #384e4c 0 13%, #49615a 13% 14%);
-      border-block: 2px solid #d6c69d;
-    }
-    .base-turbine {
-      position: relative; width: clamp(12px, 4vw, 43px); aspect-ratio: 1;
-      overflow: hidden; border-radius: 50%;
-      border: clamp(1px, .26vw, 3px) solid #d4bc8e;
-      background: #23363b;
-      box-shadow: 0 0 0 1px #232f32;
-    }
-    .base-turbine::before {
-      content: ""; position: absolute; inset: 12%;
-      border-radius: 50%;
-      background: repeating-conic-gradient(#a6ad91 0deg 24deg, transparent 24deg 90deg);
-      animation: spin 2.8s linear infinite;
-    }
-    .base-turbine::after {
-      content: ""; position: absolute; inset: 41%;
-      border-radius: 50%; background: #efd39f;
-    }
-    .heart-notes { flex-wrap: wrap; gap: 5px 14px; }
-    .workshop .facade { background: linear-gradient(90deg, #ad9978 73%, #7d8270 73%); }
-    .workshop .window-grid { inset-block: 15% 34%; }
-    .workshop .facade::after {
-      content: ""; position: absolute; inset: 76% 13% 0;
-      background: repeating-linear-gradient(90deg, #454e4a 0 2px, #687b73 2px 22%);
-      border: 2px solid #c0b392;
-    }
-    .monitor-roof {
-      position: absolute; left: 7%; right: 7%; bottom: calc(100% + 4px);
-      height: clamp(9px, 2vw, 22px);
-      background: repeating-linear-gradient(90deg, #c2cba8 0 2px, #658e95 2px 13px, #426b78 13px 18px);
-      clip-path: polygon(0 100%, 0 60%, 29% 0, 29% 56%, 63% 0, 63% 56%, 100% 0, 100% 100%);
-    }
-    .plaza {
-      position: absolute; inset: auto 0 0; height: 16%;
-      border-top: 2px solid #d1c399;
-      background:
-        repeating-linear-gradient(90deg, transparent 0 19px, #52635a55 19px 20px),
-        repeating-linear-gradient(0deg, #838f79 0 9px, #637a6d 9px 10px);
-    }
-    .power-conduit {
-      position: absolute; top: 22%; left: 16%; right: 16%; height: clamp(4px, 1vw, 10px);
-      border-block: 1px solid #e0cc8f;
-      background: repeating-linear-gradient(90deg, #487e72 0 21px, #ade7b7 21px 24px, #487e72 24px 29px);
-      background-size: 58px 100%;
-      box-shadow: 0 2px #3a544c;
-      animation: conduit-flow 3s steps(14) infinite;
-    }
-    .power-conduit::before {
-      content: ""; position: absolute; bottom: 100%; left: 49%; width: 3%;
-      height: clamp(8px, 1.8vw, 24px);
-      background: #89c5aa; border-inline: 1px solid #e0cc8f;
-    }
-    @keyframes conduit-flow { to { background-position: 58px 0; } }
-    .capacitor {
-      position: absolute; left: var(--x); top: 8%; width: 6%; height: 39%;
-      border: 2px solid #3c5a57; border-radius: 25% 25% 18% 18% / 15%;
-      background: repeating-linear-gradient(0deg, transparent 0 5px, #c6dcaa 5px 7px),
-                  linear-gradient(90deg, #74ab9b, #b6d2a7 45%, #4b817b);
-      box-shadow: 3px 2px #394f49;
-    }
-    .plaza-path {
-      position: absolute; inset: 65% 0 8%;
-      border-block: 1px solid #637765; background: #c1bb95;
-    }
-    .plaza .walker { bottom: 10%; }
-    .plaza .walker.near { bottom: 6%; }
-    .plaza .shore-garden, .plaza .shore-lamp { bottom: 36%; }
-    .plaza .shore-lamp::after { display: none; }
-    .heart-scene .label { color: #e7eac8; }
-  </style>
-</head>
-<body>
-  <main class="frame">
-    <header class="top">
-      <strong>✦ City Heart</strong>
-      <div class="view-controls"><span data-city-notes-toggle></span><span data-city-light-control></span><a class="overview" href="index.html" data-scene-link="heart" data-city-name="{city} overview ↗">City overview ↗</a></div>
-    </header>
-    <section class="screen heart-scene" data-scene="street" aria-label="Street-level view of the city’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district" data-city-label="Street-level view of {city}’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district">
-      <div class="sky"></div><div class="stars"></div><div class="high-clouds"></div><div class="moon"></div>
-      <div class="cloud"></div><div class="cloud c2"></div>
-      <div class="flock"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div>
-      <div class="far-mountains"></div><div class="hills"><div class="terraced-fields"></div></div><div class="ridge"></div>
-      <div class="power-tower" aria-hidden="true">
-        <i class="tower-shell"></i><i class="tower-glass"></i><i class="tower-buttresses"></i><i class="tower-crown"></i><i class="tower-vents"></i>
-        <i class="tower-ring" style="--height:29%;--inset:26%"></i>
-        <i class="tower-ring" style="--height:55%;--inset:24%"></i>
-        <i class="tower-ring" style="--height:79%;--inset:14%"></i>
-        <i class="tower-solar" style="--height:18%;--inset:35%"></i>
-        <i class="tower-solar" style="--height:42%;--inset:31%"></i>
-        <i class="tower-solar" style="--height:65%;--inset:26%"></i>
-        <i class="tower-garden" style="--height:27%;--inset:24%"></i>
-        <i class="tower-garden" style="--height:53%;--inset:21%"></i>
-        <i class="tower-garden" style="--height:76%;--inset:11%"></i>
-        <div class="tower-plinth">
-          <i class="base-turbine"></i><i class="base-turbine"></i><i class="base-turbine"></i><i class="base-turbine"></i>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="An animated pixel art panorama of the city, a solarpunk city built in the desert."
+      data-city-description="An animated pixel art panorama of {city}, a solarpunk city built in the desert."
+    />
+    <title data-city-name="{city}">City overview</title>
+    <script src="scripts/city-name.js"></script>
+    <link rel="stylesheet" href="styles/panorama.css" />
+    <link rel="stylesheet" href="styles/scene-transition.css" />
+    <link rel="stylesheet" href="styles/city-light.css" />
+    <link rel="stylesheet" href="styles/city-notes.css" />
+    <script src="scripts/city-notes.js"></script>
+    <script src="scripts/districts.js"></script>
+    <script src="scripts/city-light.js"></script>
+    <script src="scripts/scene-transition.js"></script>
+  </head>
+  <body data-district="heart">
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor">
+            <path
+              d="M21 1 23 14 35 7 28 19 41 21 28 23 35 35 23 28 21 41 19 28 7 35 14 23 1 21 14 19 7 7 19 14Z"
+            />
+            <circle cx="21" cy="21" r="6" fill="currentColor" />
+          </svg>
+          <div>
+            <h1 data-city-name="{city}">New Eden</h1>
+            <p>The desert utopia</p>
+          </div>
         </div>
-      </div>
-      <div class="city" aria-hidden="true">
-        <div class="building workshop" style="--h:32%;--width:1.35;--wall:#ad9978">
-          <div class="facade" data-window-rows="WDSW SWWW DWDS"></div>
-          <i class="roof"></i><i class="monitor-roof"></i><i class="terrace"></i>
+        <div class="view-controls">
+          <span data-city-light-control></span>
+          <span data-city-notes-toggle></span>
+          <button id="motion" type="button">Pause</button>
         </div>
-        <div class="building" style="--h:75%;--width:1.05;--wall:#62879b;--ledge:#c4d7c5">
-          <div class="facade" data-window-rows="SWS DWW WDS DSW WWD SWS WDW"></div>
-          <i class="roof"></i><i class="panel"></i><i class="planter"></i><i class="plant"></i><i class="terrace"></i><i class="terrace lower"></i>
-        </div>
-        <div class="building" style="--h:54%;--width:.85;--wall:#b48459;--ledge:#eed8a6">
-          <div class="facade" data-window-rows="WW DS SW DW WD"></div>
-          <i class="roof"></i><i class="greenhouse"></i><i class="planter"></i><i class="plant"></i><i class="terrace"></i>
-        </div>
-        <div class="building-gap"></div>
-        <div class="building" style="--h:66%;--width:.9;--wall:#8c7797;--ledge:#ead3c2">
-          <div class="facade" data-window-rows="DWS WDW SWW DSW WSD SWS"></div>
-          <i class="roof"></i><i class="panel"></i><i class="planter"></i><i class="plant"></i><i class="terrace"></i><i class="terrace lower"></i>
-        </div>
-        <div class="building" style="--h:84%;--width:1.1;--wall:#659b8c;--ledge:#c9dcac">
-          <div class="facade glass-tower"></div>
-          <i class="roof"></i><i class="panel"></i><i class="planter"></i><i class="plant"></i><i class="terrace"></i>
-        </div>
-        <div class="building workshop" style="--h:35%;--width:1.25;--wall:#a58f75">
-          <div class="facade" data-window-rows="WSDW DWWD"></div>
-          <i class="roof"></i><i class="monitor-roof"></i><i class="terrace"></i>
-        </div>
-      </div>
-      <div class="plaza" aria-hidden="true">
-        <i class="power-conduit"></i>
-        <i class="capacitor" style="--x:12%"></i><i class="capacitor" style="--x:81%"></i>
-        <i class="plaza-path"></i>
-        <i class="shore-garden" style="--x:24%"></i><i class="shore-garden" style="--x:70%"></i>
-        <i class="shore-lamp" style="--x:34%"></i><i class="shore-lamp" style="--x:62%"></i>
-        <div class="walker" style="--pace:26s;--offset:-9s;--coat:#e1b665;--skin:#e7ad89;--hair:#503d46">
-          <i class="walker-head"></i><i class="walker-body"></i><i class="walker-leg"></i><i class="walker-leg"></i>
-        </div>
-        <div class="walker near" style="--pace:26s;--offset:-10s;--coat:#76a8ad;--skin:#a96948;--hair:#344547">
-          <i class="walker-head"></i><i class="walker-body"></i><i class="walker-leg"></i><i class="walker-leg"></i>
-        </div>
-        <div class="walker returning near" style="--pace:37s;--offset:-12s;--coat:#cb8594;--skin:#e2af85;--hair:#453c50">
-          <i class="walker-head"></i><i class="walker-body"></i><i class="walker-leg"></i><i class="walker-leg"></i>
-        </div>
-      </div>
-      <span class="label" data-city-clock></span>
-      <article id="heart-notes" class="city-notes" data-city-notes><h2>City Heart</h2><p>The kilometer-high thermal vortex tower draws hot desert air toward cooler air above. The rising vortex drives turbines at its base. Solar arrays and planted terraces add clean power and clean air.</p><div class="project"><strong>City projects</strong>Energy from the tower and solar terraces supplies homes, workshops, and public transit across New Eden.</div></article>
-    </section>
-    <footer class="caption heart-notes"><span>Thermal vortex tower · approx. 1 km</span><span>Desert heat drives base turbines · solar terraces supply additional power</span></footer>
-  </main>
-  <script src="street-windows.js"></script>
-</body>
+      </header>
+      <section data-scene="street">
+        <canvas width="640" height="360" role="img"></canvas>
+        <article id="panorama-notes" class="city-notes" data-city-notes>
+          <h2></h2>
+          <p></p>
+          <div class="project"><strong></strong></div>
+        </article>
+      </section>
+      <footer>
+        <nav aria-label="Explore New Eden">
+          <a href="index.html" data-scene-link="heart">← City Atlas</a>
+        </nav>
+        <span data-city-clock></span>
+      </footer>
+    </main>
+    <script src="scripts/panorama/landscape.js"></script>
+    <script src="scripts/panorama/motion.js"></script>
+  </body>
 </html>
