@@ -93,7 +93,14 @@
   background: var(--sky-disc);
   opacity: var(--disc-alpha);
 }
-[data-light="night"] .screen .moon { background: linear-gradient(120deg, #f1f3ed 25%, #cbd9e6 79%); }
+[data-light="night"] .screen .moon {
+  width: 48px;
+  height: 48px;
+  background: transparent var(--moon-image) center / contain no-repeat;
+  box-shadow: none;
+  clip-path: none;
+  image-rendering: pixelated;
+}
 .screen .stars {
   opacity: var(--star-alpha);
   animation-name: city-twinkle;

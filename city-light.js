@@ -25,6 +25,40 @@ const CityLight = (() => {
     return 'night';
   }
 
+  const moon = document.createElement('canvas');
+  moon.width = moon.height = 20;
+  const moonContext = moon.getContext('2d');
+
+  function updateMoonPhase() {
+    // Approximate the phase using a reference new moon and the mean synodic month.
+    const reference = Date.UTC(2000, 0, 6, 18, 14);
+    const angle = (Date.now() - reference) / (86_400_000 * 29.530588853) * 2 * Math.PI;
+    const sunX = Math.sin(angle);
+    const sunZ = -Math.cos(angle);
+    const radius = moon.width / 2;
+    moonContext.clearRect(0, 0, moon.width, moon.height);
+
+    // Project the same sphere for the limb and terminator, leaving its dark side transparent.
+    for (let row = 0; row < moon.height; row++) {
+      for (let col = 0; col < moon.width; col++) {
+        const x = (col + .5 - radius) / radius;
+        const y = (row + .5 - radius) / radius;
+        const depthSquared = 1 - x * x - y * y;
+        if (depthSquared <= 0) continue;
+        const light = x * sunX + Math.sqrt(depthSquared) * sunZ;
+        if (light <= 0) continue;
+
+        const crater = (x + .27) ** 2 + (y + .24) ** 2 < .07 ||
+          (x - .22) ** 2 + (y - .26) ** 2 < .04;
+        moonContext.fillStyle = light < .14 || crater ? '#bdccd8' : '#e8eef0';
+        moonContext.fillRect(col, row, 1, 1);
+      }
+    }
+
+    document.documentElement.style.setProperty('--moon-image', `url("${moon.toDataURL()}")`);
+    document.dispatchEvent(new Event('city-moon-change'));
+  }
+
   function updateClock() {
     const time = clockFormat.format(new Date());
     const [hour, minute] = time.split(':').map(Number);
@@ -81,6 +115,9 @@ const CityLight = (() => {
     updateClock();
   }
 
+  updateMoonPhase();
+  window.setInterval(updateMoonPhase, 60 * 60 * 1000);
+
   const fromLink = new URLSearchParams(location.search).get('light');
   const stored = storedMode();
   apply(modes.has(fromLink) ? fromLink : modes.has(stored) ? stored : 'auto', {
@@ -116,5 +153,5 @@ const CityLight = (() => {
     if (!document.hidden) updateClock();
   });
 
-  return { get mode() { return active; } };
+  return { moon, get mode() { return active; } };
 })();

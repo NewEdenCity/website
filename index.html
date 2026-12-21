@@ -131,7 +131,7 @@
       <canvas id="city" width="768" height="488" role="img" aria-label="Bird’s-eye pixel art of the city. A central thermal vortex tower with planted terraces and solar arrays anchors the business and manufacturing district. Dense apartment rings surround the core. Beyond the engineered canal, garden villas line the outer edge. Desert dunes surround the city." data-city-label="Bird’s-eye pixel art of {city}. A central thermal vortex tower with planted terraces and solar arrays anchors the business and manufacturing district. Dense apartment rings surround the core. Beyond the engineered canal, garden villas line the outer edge. Desert dunes surround the city.">
         City panorama. The Canal Quarter can be viewed from street level.
       </canvas>
-      <a class="quarter" href="example.html" data-scene-link>Canal Quarter ↗</a>
+      <a class="quarter" href="canal-quarter.html" data-scene-link>Canal Quarter ↗</a>
       <a class="quarter heart" href="heart.html" data-scene-link="heart">City Heart ↗</a>
       <article id="overview-notes" class="city-notes" data-city-notes><h2>New Eden</h2><p>A green city cultivated in the desert, organized around a clean energy heart.</p><div class="project"><strong>City plan</strong>Power and business at the center, apartments in the middle rings, and garden villas beyond the canal.</div></article>
     </div>
@@ -309,11 +309,11 @@
       preset.sky.forEach((color, i) => rect(g, 0, i * 10, width, i === 6 ? 16 : 10, color));
       if (preset.disc) {
         const { x, y, size, halo, color } = preset.disc;
-        oval(g, x, y, size + 5, size + 5, halo);
-        oval(g, x, y, size, size, color);
         if (preset.stars) {
-          oval(g, x + 3, y - 2, 2, 2, '#c2d1df');
-          oval(g, x - 3, y + 3, 3, 2, '#c8d6e0');
+          g.drawImage(CityLight.moon, x - size, y - size);
+        } else {
+          oval(g, x, y, size + 5, size + 5, halo);
+          oval(g, x, y, size, size, color);
         }
       }
       for (const [i, mark] of skyMarks.entries()) {
@@ -1036,9 +1036,13 @@
       running = !running;
       setMotion();
     });
-    document.addEventListener('city-light-change', () => {
+    function redrawLighting() {
       relight();
       draw(elapsed);
+    }
+    document.addEventListener('city-light-change', redrawLighting);
+    document.addEventListener('city-moon-change', () => {
+      if (CityLight.mode === 'night') redrawLighting();
     });
     relight();
     draw(0);
