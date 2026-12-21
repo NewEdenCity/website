@@ -82,6 +82,14 @@
       background: #ffe0a2;
       box-shadow: 0 0 0 1px #222d25;
     }
+    .quarter.heart { left: 56%; top: 31%; }
+    .quarter.heart::before {
+      left: auto; right: 100%; bottom: 50%;
+      width: clamp(16px, 4vw, 52px); height: 1px;
+    }
+    .quarter.heart::after {
+      left: auto; right: calc(100% + clamp(16px, 4vw, 52px)); bottom: calc(50% - 2px);
+    }
     footer { margin-top: 11px; color: var(--quiet); font-size: 12px; }
     .key { display: flex; flex-wrap: wrap; gap: 6px 16px; }
     .key span::before {
@@ -111,10 +119,11 @@
       <button id="motion" type="button">Pause animation</button>
     </header>
     <div class="view" data-scene="atlas">
-      <canvas id="city" width="768" height="488" role="img" aria-label="Bird’s-eye pixel art of New Eden. A central power tower anchors the business and manufacturing district. Dense apartment rings surround the core. Beyond the engineered canal, garden villas line the outer edge. Desert dunes surround the city.">
+      <canvas id="city" width="768" height="488" role="img" aria-label="Bird’s-eye pixel art of New Eden. A central thermal vortex tower with planted terraces and solar arrays anchors the business and manufacturing district. Dense apartment rings surround the core. Beyond the engineered canal, garden villas line the outer edge. Desert dunes surround the city.">
         New Eden panorama. The Canal Quarter can be viewed from street level.
       </canvas>
       <a class="quarter" href="example.html" data-scene-link>Canal Quarter ↗</a>
+      <a class="quarter heart" href="heart.html" data-scene-link="heart">City Heart ↗</a>
     </div>
     <footer>
       <div class="key" aria-label="Map legend">
@@ -670,8 +679,9 @@
     }
 
     function drawTower() {
-      const image = makeCanvas(88, 206);
+      const image = makeCanvas(123, 241);
       const g = image.getContext('2d');
+      g.scale(1.4, 1.17);
       poly(g, [[14, 192], [21, 173], [29, 151], [34, 115], [34, 30], [31, 24], [33, 17], [55, 17], [58, 24], [55, 30], [56, 114], [62, 151], [70, 172], [78, 187], [63, 197], [34, 200]], '#dacda6');
       poly(g, [[45, 28], [54, 25], [56, 114], [62, 151], [70, 172], [78, 187], [63, 197], [56, 173], [48, 150]], '#6d8880');
       poly(g, [[34, 30], [41, 28], [41, 126], [37, 156], [28, 180], [20, 187], [25, 173], [32, 148]], '#57807f');
@@ -690,8 +700,14 @@
       rect(g, 32, 17, 24, 2, '#fff0b8');
       rect(g, 43, 8, 2, 10, '#cbd2b0');
       rect(g, 43, 7, 2, 2, '#ecb086');
-      // The central riser and stepped equipment collars identify the power tower.
-      line(g, [[42, 33], [42, 133], [40, 154], [37, 178]], 2, '#97e0c3');
+      rect(g, 33, 23, 22, 7, '#456764');
+      for (let y = 24; y <= 28; y += 2) rect(g, 35, y, 18, 1, '#b8c5a6');
+      for (const [x, y, w] of [[35, 40, 17], [34, 96, 19], [31, 138, 25]]) {
+        panel(g, x, y, w, 9);
+      }
+      for (const [x, y, w] of [[31, 74, 26], [30, 115, 31], [24, 160, 44]]) {
+        planter(g, x, y, w, x + y, 3);
+      }
       for (const [x, y, w] of [[31, 92, 26], [30, 133, 31], [24, 158, 44]]) {
         rect(g, x, y, w, 4, '#3e6968');
         rect(g, x, y, w, 1, '#c2ce9f');
@@ -699,10 +715,15 @@
       }
       poly(g, [[13, 188], [34, 195], [62, 193], [78, 186], [78, 191], [63, 198], [34, 201], [13, 193]], '#a2a885');
       line(g, [[13, 188], [34, 195], [62, 193], [78, 186]], 1, '#f2dcb0');
+      for (const [x, y] of [[29, 185], [39, 188], [50, 188], [61, 185]]) {
+        oval(g, x, y, 4, 4, '#dfc99b');
+        oval(g, x, y, 3, 3, '#344c4f');
+        line(g, [[x - 2, y + 1], [x + 2, y - 1]], 1, '#9bb49f');
+      }
       for (const [x, y, w] of [[24, 173, 9], [59, 173, 10], [29, 151, 7], [53, 151, 9], [17, 187, 14], [58, 187, 14]]) {
         planter(g, x, y, w, x + y, 4);
       }
-      return { y: 244, image, x: 340, top: 43 };
+      return { y: 244, image, x: 322, top: 9 };
     }
 
     function buildVillaDistrict() {

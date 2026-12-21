@@ -4,6 +4,11 @@
   --camera-near: translate(-12%, -17%) scale(2.25);
 }
 
+html[data-quarter="heart"] [data-scene="atlas"] {
+  --camera-origin: 50% 34%;
+  --camera-near: translateY(16%) scale(2.25);
+}
+
 [data-scene="street"] {
   --camera-origin: 50% 55%;
   --camera-near: translateY(3%) scale(.78);

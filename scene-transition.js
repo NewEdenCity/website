@@ -2,15 +2,20 @@
   const page = document.documentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const arrivalMarker = '#scene-arrival';
+  const heartMarker = '#scene-arrival-heart';
   let departureTimer;
 
   function clearTravel() {
     delete page.dataset.travel;
+    delete page.dataset.quarter;
   }
 
   // Set the arrival state in the head so the first frame starts under the veil.
-  if (location.hash === arrivalMarker) {
-    if (!reducedMotion.matches) page.dataset.travel = 'arriving';
+  if (location.hash === arrivalMarker || location.hash === heartMarker) {
+    if (!reducedMotion.matches) {
+      page.dataset.travel = 'arriving';
+      if (location.hash === heartMarker) page.dataset.quarter = 'heart';
+    }
     try {
       const current = new URL(location.href);
       current.hash = '';
@@ -35,7 +40,9 @@
     if (page.dataset.travel === 'leaving') return;
 
     const destination = new URL(link.href);
-    destination.hash = arrivalMarker;
+    const quarter = link.dataset.sceneLink;
+    destination.hash = quarter === 'heart' ? heartMarker : arrivalMarker;
+    if (quarter === 'heart') page.dataset.quarter = 'heart';
 
     function navigate() {
       clearTimeout(departureTimer);
