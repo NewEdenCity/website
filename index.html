@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An animated pixel art atlas of New Eden, a solarpunk city built in the desert.">
-  <title>New Eden</title>
+  <meta name="description" content="An animated pixel art atlas of the city, a solarpunk city built in the desert." data-city-description="An animated pixel art atlas of {city}, a solarpunk city built in the desert.">
+  <title data-city-name="{city}">City overview</title>
+  <script src="city-name.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -113,14 +114,14 @@
   <main>
     <header>
       <div>
-        <h1>New Eden</h1>
+        <h1 data-city-name="{city}">City overview</h1>
         <p>A city cultivated in the desert</p>
       </div>
       <button id="motion" type="button">Pause animation</button>
     </header>
     <div class="view" data-scene="atlas">
-      <canvas id="city" width="768" height="488" role="img" aria-label="Bird’s-eye pixel art of New Eden. A central thermal vortex tower with planted terraces and solar arrays anchors the business and manufacturing district. Dense apartment rings surround the core. Beyond the engineered canal, garden villas line the outer edge. Desert dunes surround the city.">
-        New Eden panorama. The Canal Quarter can be viewed from street level.
+      <canvas id="city" width="768" height="488" role="img" aria-label="Bird’s-eye pixel art of the city. A central thermal vortex tower with planted terraces and solar arrays anchors the business and manufacturing district. Dense apartment rings surround the core. Beyond the engineered canal, garden villas line the outer edge. Desert dunes surround the city." data-city-label="Bird’s-eye pixel art of {city}. A central thermal vortex tower with planted terraces and solar arrays anchors the business and manufacturing district. Dense apartment rings surround the core. Beyond the engineered canal, garden villas line the outer edge. Desert dunes surround the city.">
+        City panorama. The Canal Quarter can be viewed from street level.
       </canvas>
       <a class="quarter" href="example.html" data-scene-link>Canal Quarter ↗</a>
       <a class="quarter heart" href="heart.html" data-scene-link="heart">City Heart ↗</a>
@@ -137,6 +138,7 @@
 
   <script>
     const canvas = document.querySelector('#city');
+    const railMonogram = CITY_NAME.split(/\s+/).map(word => word[0]).join('').slice(0, 3).toUpperCase();
     const ctx = canvas.getContext('2d');
     const { width, height } = canvas;
     const groundCanvas = makeCanvas(width, height);
@@ -836,7 +838,7 @@
       return stations[0].angle;
     }
 
-    function drawTrain(g, x, y, angle, compression, front) {
+    function drawTrain(g, x, y, angle, compression, car) {
       g.save();
       g.translate(Math.round(x), Math.round(y));
       g.rotate(angle);
@@ -845,7 +847,13 @@
       rect(g, -8, -4, 16, 5, '#f1dda8');
       rect(g, -8, 1, 16, 2, '#3c8977');
       for (let i = -6; i <= 5; i += 4) rect(g, i, -1, 2, 2, '#496976');
-      if (front) rect(g, 7, -1, 2, 1, '#fff3bb');
+      if (car === 0) rect(g, 7, -1, 2, 1, '#fff3bb');
+      if (car === 1 || car === 2) {
+        g.font = 'bold 4px monospace';
+        g.textAlign = 'center';
+        g.fillStyle = '#294854';
+        g.fillText(railMonogram, 0, -1, 12);
+      }
       g.restore();
     }
 
@@ -902,7 +910,7 @@
         const dy = .55 * Math.cos(angle);
         const tangent = Math.atan2(dy, dx);
         const compression = Math.hypot(dx, dy);
-        actors.push({ y, paint: () => drawTrain(ctx, x, y, tangent, compression, car === 0) });
+        actors.push({ y, paint: () => drawTrain(ctx, x, y, tangent, compression, car) });
       }
 
       for (const item of [...skyline, ...actors].sort((a, b) => a.y - b.y)) {

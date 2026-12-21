@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Canal Quarter · New Eden</title>
+<title data-city-name="Canal Quarter · {city}">Canal Quarter</title>
+  <script src="city-name.js"></script>
   <link rel="stylesheet" href="street-scene.css">
   <link rel="stylesheet" href="scene-transition.css">
   <script src="scene-transition.js"></script>
 </head>
-<body><main class="frame"><header class="top"><strong>✦ CANAL QUARTER</strong><a class="overview" href="index.html" data-scene-link>New Eden overview ↗</a></header><section class="screen" data-scene="street" aria-label="Animated solarpunk city at sunset with rooftop gardens, solar panels, wind turbines, birds, a waterfront promenade with pedestrians, two ferries, and a four-car electric train"><div class="sky"></div><div class="stars"></div><div class="high-clouds" aria-hidden="true"></div><div class="moon"></div><div class="cloud"></div><div class="cloud c2"></div><div class="flock"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock b"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock c"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="far-mountains" aria-hidden="true"></div>
+<body><main class="frame"><header class="top"><strong>✦ CANAL QUARTER</strong><a class="overview" href="index.html" data-scene-link data-city-name="{city} overview ↗">City overview ↗</a></header><section class="screen" data-scene="street" aria-label="Animated solarpunk city at sunset with rooftop gardens, solar panels, wind turbines, birds, a waterfront promenade with pedestrians, two ferries, and a four-car electric train"><div class="sky"></div><div class="stars"></div><div class="high-clouds" aria-hidden="true"></div><div class="moon"></div><div class="cloud"></div><div class="cloud c2"></div><div class="flock"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock b"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="flock c"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div><div class="far-mountains" aria-hidden="true"></div>
 <div class="hills" aria-hidden="true"><div class="terraced-fields"></div></div>
 <div class="ridge"></div>
 <div class="back-district" aria-hidden="true">
@@ -94,8 +95,8 @@
 </div><div class="railway" aria-hidden="true"></div>
 <div class="train" aria-hidden="true">
   <i class="train-car train-tail"></i>
-  <i class="train-car train-coach"><span class="train-brand">SOLSTICE</span></i>
-  <i class="train-car train-coach"><span class="train-brand">RAIL</span></i>
+  <i class="train-car train-coach"><span class="train-brand" data-city-name="{city}"></span></i>
+  <i class="train-car train-coach"><span class="train-brand" data-city-name="{city}"></span></i>
   <i class="train-car train-front"><i class="headlight"></i></i>
 </div><span class="label">SUNSET / 19:42</span></section><footer class="caption"><span><i class="dot"></i>Powered by sun & soil</span><span>HARVEST MOON // 04:17</span></footer></main>
 <script src="street-windows.js"></script>

@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>City Heart · New Eden</title>
+  <title data-city-name="City Heart · {city}">City Heart</title>
+  <script src="city-name.js"></script>
   <link rel="stylesheet" href="street-scene.css">
   <link rel="stylesheet" href="scene-transition.css">
   <script src="scene-transition.js"></script>
@@ -147,9 +148,9 @@
   <main class="frame">
     <header class="top">
       <strong>✦ City Heart</strong>
-      <a class="overview" href="index.html" data-scene-link="heart">New Eden overview ↗</a>
+      <a class="overview" href="index.html" data-scene-link="heart" data-city-name="{city} overview ↗">City overview ↗</a>
     </header>
-    <section class="screen heart-scene" data-scene="street" aria-label="Street-level view of New Eden’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district at sunset">
+    <section class="screen heart-scene" data-scene="street" aria-label="Street-level view of the city’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district at sunset" data-city-label="Street-level view of {city}’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district at sunset">
       <div class="sky"></div><div class="stars"></div><div class="high-clouds"></div><div class="moon"></div>
       <div class="cloud"></div><div class="cloud c2"></div>
       <div class="flock"><i class="bird"></i><i class="bird"></i><i class="bird"></i><i class="bird"></i></div>
