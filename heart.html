@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="street-scene.css">
   <link rel="stylesheet" href="scene-transition.css">
   <link rel="stylesheet" href="city-light.css">
+  <link rel="stylesheet" href="city-notes.css">
+  <script src="city-notes.js"></script>
   <script src="city-light.js"></script>
   <script src="scene-transition.js"></script>
   <style>
@@ -149,7 +151,7 @@
   <main class="frame">
     <header class="top">
       <strong>✦ City Heart</strong>
-      <div class="view-controls"><span data-city-light-control></span><a class="overview" href="index.html" data-scene-link="heart" data-city-name="{city} overview ↗">City overview ↗</a></div>
+      <div class="view-controls"><span data-city-notes-toggle></span><span data-city-light-control></span><a class="overview" href="index.html" data-scene-link="heart" data-city-name="{city} overview ↗">City overview ↗</a></div>
     </header>
     <section class="screen heart-scene" data-scene="street" aria-label="Street-level view of the city’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district" data-city-label="Street-level view of {city}’s kilometer-high thermal vortex tower with base turbines, planted terraces, and solar arrays beside the business district">
       <div class="sky"></div><div class="stars"></div><div class="high-clouds"></div><div class="moon"></div>
@@ -215,6 +217,7 @@
         </div>
       </div>
       <span class="label" data-city-clock></span>
+      <article id="heart-notes" class="city-notes" data-city-notes><h2>City Heart</h2><p>The kilometer-high thermal vortex tower draws hot desert air toward cooler air above. The rising vortex drives turbines at its base. Solar arrays and planted terraces add clean power and clean air.</p><div class="project"><strong>City projects</strong>Energy from the tower and solar terraces supplies homes, workshops, and public transit across New Eden.</div></article>
     </section>
     <footer class="caption heart-notes"><span>Thermal vortex tower · approx. 1 km</span><span>Desert heat drives base turbines · solar terraces supply additional power</span></footer>
   </main>

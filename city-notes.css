@@ -1,0 +1,52 @@
+.city-notes-toggle {
+  border: 1px solid #6f8268;
+  padding: .38em .58em;
+  color: #f3ead4;
+  background: #192b25;
+  font: 600 11px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.city-notes-toggle:hover { background: #365341; }
+.city-notes {
+  position: absolute;
+  z-index: 8;
+  top: clamp(10px, 2.4vw, 26px);
+  left: clamp(10px, 2.4vw, 26px);
+  width: min(290px, 38%);
+  max-height: 78%;
+  overflow: auto;
+  margin: 0;
+  padding: clamp(12px, 1.8vw, 20px);
+  border: 1px solid #d5cfb9;
+  background: #fffdf5f2;
+  box-shadow: 3px 4px #26382c55;
+  color: #293c35;
+  font: clamp(12px, 1.35vw, 14px)/1.55 system-ui, sans-serif;
+}
+.city-notes[hidden] { display: none; }
+.city-notes h2 {
+  margin: 0 0 .45em;
+  color: #274c3b;
+  font: 600 clamp(17px, 2vw, 21px)/1.15 Georgia, serif;
+}
+.city-notes p { margin: 0; }
+.city-notes .project {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid #d5d9c8;
+}
+.city-notes .project strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #48724f;
+  font-size: .75em;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+@media (max-width: 520px) {
+  .city-notes { width: min(238px, 60%); max-height: 70%; }
+}
+.city-notes {
+  top: auto;
+  bottom: clamp(10px, 2.4vw, 26px);
+}
