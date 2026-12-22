@@ -1,0 +1,77 @@
+.rotate-phone {
+  position: fixed;
+  width: min(calc(100% - 2rem), 22rem);
+  padding: 1.75rem 1.25rem;
+  border: 1px solid #efc575;
+  background: #162927;
+  box-shadow: 0 0 0 5px #142628, 0 22px 60px #0006;
+  color: #fff2ce;
+  text-align: center;
+}
+
+.rotate-phone::backdrop {
+  background: #0b191be8;
+}
+
+.rotate-phone-icon {
+  position: relative;
+  width: 2rem;
+  height: 3.5rem;
+  margin: 0.5rem auto 1.25rem;
+  border: 2px solid #ffce72;
+  border-radius: 0.4rem;
+  transform: rotate(90deg);
+}
+
+.rotate-phone-icon::after {
+  content: '';
+  position: absolute;
+  bottom: 0.25rem;
+  left: 50%;
+  width: 0.65rem;
+  height: 2px;
+  border-radius: 1px;
+  background: #ffce72;
+  transform: translateX(-50%);
+}
+
+.rotate-phone h2 {
+  margin: 0;
+  font: bold 1.5rem Georgia, serif;
+}
+
+.rotate-phone p {
+  margin: 0.65rem 0 1.25rem;
+  line-height: 1.5;
+}
+
+.rotate-phone button {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #a58750;
+  border-radius: 4px;
+  background: #203936;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rotate-phone button:focus-visible {
+  outline: 2px solid #ffdf91;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rotate-phone[open] .rotate-phone-icon {
+    animation: turn-phone 2s ease-in-out 2;
+  }
+
+  @keyframes turn-phone {
+    0%, 25% {
+      transform: rotate(0deg);
+    }
+    65%, 100% {
+      transform: rotate(90deg);
+    }
+  }
+}
