@@ -29,6 +29,7 @@ const CityLight = (() => {
   const moon = document.createElement('canvas');
   moon.width = moon.height = 20;
   const moonContext = moon.getContext('2d');
+  let moonIsFull;
 
   function updateMoonPhase() {
     // Approximate the phase using a reference new moon and the mean synodic month.
@@ -38,6 +39,7 @@ const CityLight = (() => {
     const sunZ = -Math.cos(angle);
     const radius = moon.width / 2;
     moonContext.clearRect(0, 0, moon.width, moon.height);
+    moonIsFull = true;
 
     // Project the same sphere for the limb and terminator, leaving its dark side transparent.
     for (let row = 0; row < moon.height; row++) {
@@ -47,7 +49,10 @@ const CityLight = (() => {
         const depthSquared = 1 - x * x - y * y;
         if (depthSquared <= 0) continue;
         const light = x * sunX + Math.sqrt(depthSquared) * sunZ;
-        if (light <= 0) continue;
+        if (light <= 0) {
+          moonIsFull = false;
+          continue;
+        }
 
         const crater =
           (x + 0.27) ** 2 + (y + 0.24) ** 2 < 0.07 || (x - 0.22) ** 2 + (y - 0.26) ** 2 < 0.04;
@@ -58,6 +63,43 @@ const CityLight = (() => {
 
     document.documentElement.style.setProperty('--moon-image', `url("${moon.toDataURL()}")`);
     document.dispatchEvent(new Event('city-moon-change'));
+  }
+
+  function addMoonButton(canvas, x, y, isMoonVisible) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'moon-howl';
+    button.setAttribute('aria-label', 'Play wolf howl at the full moon');
+    button.style.left = `${(x / canvas.width) * 100}%`;
+    button.style.top = `${(y / canvas.height) * 100}%`;
+    button.style.setProperty('--moon-size', `${(moon.width / canvas.width) * 100}%`);
+
+    const status = document.createElement('span');
+    status.className = 'moon-howl-status';
+    status.setAttribute('role', 'status');
+    let howl;
+
+    function updateButton() {
+      button.hidden = !moonIsFull || !isMoonVisible();
+      if (button.hidden) status.textContent = '';
+    }
+
+    button.addEventListener('click', async () => {
+      if (button.hidden) return;
+      try {
+        if (!howl || howl.error) howl = new Audio('assets/wolf-howl.mp3');
+        if (!howl.paused) return;
+        status.textContent = '';
+        await howl.play();
+      } catch {
+        if (!button.hidden) status.textContent = 'Wolf howl unavailable.';
+      }
+    });
+
+    document.addEventListener('city-light-change', updateButton);
+    document.addEventListener('city-moon-change', updateButton);
+    updateButton();
+    canvas.after(button, status);
   }
 
   function updateClock() {
@@ -159,6 +201,7 @@ const CityLight = (() => {
 
   return {
     moon,
+    addMoonButton,
     get minutes() {
       return minutes;
     },

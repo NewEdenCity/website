@@ -61,11 +61,38 @@ canvas {
   width: 100%;
   image-rendering: pixelated;
 }
-.city-hall-view {
+.panorama-view {
   position: relative;
 }
-.city-hall-view canvas {
-  width: 100%;
+.moon-howl {
+  position: absolute;
+  z-index: 1;
+  width: var(--moon-size);
+  min-width: 24px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.moon-howl:focus-visible {
+  outline: 2px solid #ffdf91;
+  outline-offset: 3px;
+}
+.moon-howl-status {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.moon-howl-status:not(:empty) {
+  padding: 4px 8px;
+  border: 1px solid #53655b;
+  background: #162927;
 }
 .mayor-window {
   position: absolute;
@@ -145,11 +172,7 @@ a:hover {
   section {
     overflow: auto;
   }
-  canvas {
-    width: 165%;
-    max-width: none;
-  }
-  .city-hall-view {
+  .panorama-view {
     width: 165%;
   }
   section .city-notes {

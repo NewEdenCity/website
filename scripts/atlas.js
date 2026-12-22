@@ -1296,3 +1296,5 @@ document.addEventListener('city-moon-change', () => {
 relight();
 draw(0);
 setMotion();
+const { x: moonX, y: moonY } = atlasLighting.night.disc;
+CityLight.addMoonButton(canvas, moonX, moonY, () => Boolean(atlasLighting[CityLight.mode].disc));

@@ -24,6 +24,9 @@
     marina = district === 'east-marina',
     highGardens = district === 'high-gardens-a3',
     office = district === 'mayors-office';
+  const moonX = office ? 127 : 472;
+  const moonY = office ? 88 : 39;
+  const moonRadius = CityLight.moon.width / 2;
   let roofLights, hallLights, mayorPortrait;
 
   function paintStreetLights(ctx) {
@@ -472,7 +475,7 @@
             box(x, y, 1 + (i % 6), 1, i % 4 ? '#ffbf6244' : '#ffe895aa');
         }
       if (roofLights) g.drawImage(roofLights, 0, 0);
-      g.drawImage(CityLight.moon, office ? 117 : 462, office ? 78 : 29);
+      g.drawImage(CityLight.moon, moonX - moonRadius, moonY - moonRadius);
     }
     if (bank) paintSun(g, 320, 66, 1, t);
     if (canal) paintSun(g, 205, 96, 0.52, t);
@@ -588,5 +591,12 @@
   relight();
   toggle();
   const view = canvas.closest('[data-scene]');
+  if (canvas.parentElement === view) {
+    const panorama = document.createElement('div');
+    panorama.className = 'panorama-view';
+    canvas.before(panorama);
+    panorama.append(canvas);
+  }
+  CityLight.addMoonButton(canvas, moonX, moonY, darkMode);
   view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
 })();

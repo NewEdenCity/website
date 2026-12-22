@@ -26,4 +26,6 @@ Open [index.html](index.html) directly in a modern browser. No build, server, or
 
 Auto follows the Jerusalem clock. To preview lighting, append `?light=daylight`, `?light=sunset`, `?light=sundown` or `?light=night` to a page URL. A selection carries to the next scene.
 
+When the scene shows a full moon, click it or focus it and press Enter or Space to hear a wolf howl. The effect uses an edited [U.S. Fish and Wildlife Service recording](https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg) in the public domain.
+
 Check each district from the map and back. Try notes, pause and resume, keyboard navigation and a narrow viewport. Reduced motion starts each canvas paused and skips camera transitions.
