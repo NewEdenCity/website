@@ -10,7 +10,7 @@
 .city-notes {
   position: absolute;
   z-index: 8;
-  top: clamp(10px, 2.4vw, 26px);
+  bottom: clamp(10px, 2.4vw, 26px);
   left: clamp(10px, 2.4vw, 26px);
   width: min(290px, 38%);
   max-height: 78%;
@@ -45,8 +45,4 @@
 }
 @media (max-width: 520px) {
   .city-notes { width: min(238px, 60%); max-height: 70%; }
-}
-.city-notes {
-  top: auto;
-  bottom: clamp(10px, 2.4vw, 26px);
 }

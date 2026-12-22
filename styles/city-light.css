@@ -21,9 +21,7 @@
   outline-offset: 3px;
 }
 .view-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
-.top .view-controls { column-gap: .85rem; }
 @media (max-width: 475px) {
-  .top .view-controls { row-gap: .25rem; }
   .city-light-control { white-space: nowrap; }
 }
 

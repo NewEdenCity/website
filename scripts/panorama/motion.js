@@ -27,6 +27,8 @@
   const moonX = office ? 127 : 472;
   const moonY = office ? 88 : 39;
   const moonRadius = CityLight.moon.width / 2;
+  const trainSpeed = 32;
+  const trainCycle = bank && createTrainCycle(960 / trainSpeed, 1344 / trainSpeed, 466 / trainSpeed);
   let roofLights, hallLights, mayorPortrait;
 
   function paintStreetLights(ctx) {
@@ -135,7 +137,7 @@
 
   function train(t) {
     // Leave more time between trains at night without slowing a crossing.
-    const lead = 820 - ((t * 32 + 466) % (CityLight.isNight ? 1344 : 960));
+    const lead = 820 - trainCycle(t) * trainSpeed;
     for (let j = 0; j < 5; j++) {
       const start = Math.round(lead + j * 41);
       for (let i = 0; i < 41; i++) {
@@ -372,7 +374,8 @@
       for (let i = lane; i < (CityLight.isNight ? 5 : 10); i += 2) {
         const distance = t * (9 + lane) + Math.round(17 * Math.sin(i * 7 + district.length));
         const x = Math.floor((distance + Math.floor(i / 2) * 136 + lane * 59 + 74) % 680);
-        const phase = Math.floor((distance * 8) / 12 + i) % 8;
+        const step = Math.floor((distance * 8) / 12 + i);
+        const phase = ((step % 8) + 8) % 8;
         g.save();
         g.translate(direction === 1 ? x - 20 : 660 - x, y + lane * 4);
         g.scale(direction, 1);
@@ -520,26 +523,6 @@
     } else if (!office && !highGardens && dark) fireflies(t);
   }
   const basePixels = scene.getContext('2d').getImageData(0, 0, 640, 360).data;
-  const motion = document.querySelector('#motion');
-  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches,
-    time = 0,
-    last,
-    request;
-  function frame(now) {
-    if (now - last >= 1000 / 30) {
-      time += Math.min(0.1, (now - last) / 1000);
-      last = now;
-      draw(time);
-    }
-    request = requestAnimationFrame(frame);
-  }
-  function toggle() {
-    motion.textContent = playing ? 'Pause' : 'Play';
-    motion.classList.toggle('paused', !playing);
-    last = performance.now();
-    if (playing) request = requestAnimationFrame(frame);
-    else cancelAnimationFrame(request);
-  }
   function lightOffice() {
     const room = trees.getContext('2d');
     if (darkMode()) {
@@ -576,20 +559,16 @@
       if (district === 'city-hall') hallLights ??= lampLayer(230, paintHallLights);
       else if (!marina && !highGardens) roofLights ??= lampLayer(250, paintRoofLights);
     }
-    draw(time);
+    draw(motion.time);
   }
-  motion.onclick = () => {
-    playing = !playing;
-    toggle();
-  };
+  const motion = createCityMotion(draw);
   if (district === 'city-hall')
     document.addEventListener('city-minute-change', () => {
-      if (!playing) draw(time);
+      if (!motion.playing) draw(motion.time);
     });
   document.addEventListener('city-light-change', relight);
-  document.addEventListener('city-moon-change', () => draw(time));
+  document.addEventListener('city-moon-change', () => draw(motion.time));
   relight();
-  toggle();
   const view = canvas.closest('[data-scene]');
   if (canvas.parentElement === view) {
     const panorama = document.createElement('div');

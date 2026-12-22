@@ -73,17 +73,20 @@ document.addEventListener('DOMContentLoaded', () => {
       : 'Select Play ambience here to start sound on this page.';
   }
 
+  function syncPlayback() {
+    if (enabled && document.hasFocus() && !document.hidden) play();
+    else stop();
+  }
+
   function apply(preference) {
     enabled = preference;
     toggle.setAttribute('aria-pressed', String(enabled));
     state.textContent = enabled ? 'On' : 'Off';
-    if (enabled) {
-      play();
-    } else {
-      stop();
+    if (!enabled) {
       retry.hidden = true;
       status.textContent = '';
     }
+    syncPlayback();
   }
 
   toggle.addEventListener('click', () => {
@@ -94,11 +97,14 @@ document.addEventListener('DOMContentLoaded', () => {
       // The control still works for the current page when storage is restricted.
     }
   });
-  retry.addEventListener('click', play);
+  retry.addEventListener('click', syncPlayback);
 
   window.addEventListener('storage', (event) => {
     if (event.key === storageKey || event.key === null) apply(storedPreference());
   });
+  window.addEventListener('focus', syncPlayback);
+  window.addEventListener('blur', stop);
+  document.addEventListener('visibilitychange', syncPlayback);
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) apply(storedPreference());

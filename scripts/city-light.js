@@ -61,7 +61,6 @@ const CityLight = (() => {
       }
     }
 
-    document.documentElement.style.setProperty('--moon-image', `url("${moon.toDataURL()}")`);
     document.dispatchEvent(new Event('city-moon-change'));
   }
 
@@ -165,10 +164,15 @@ const CityLight = (() => {
   window.setInterval(updateMoonPhase, 60 * 60 * 1000);
 
   const fromLink = new URLSearchParams(location.search).get('light');
-  const stored = storedMode();
-  apply(modes.has(fromLink) ? fromLink : modes.has(stored) ? stored : 'auto', {
-    remember: modes.has(fromLink),
-  });
+  let followsSharedMode = !modes.has(fromLink);
+
+  function applySharedMode() {
+    const stored = storedMode();
+    apply(modes.has(stored) ? stored : 'auto');
+  }
+
+  if (followsSharedMode) applySharedMode();
+  else apply(fromLink);
 
   document.addEventListener('DOMContentLoaded', () => {
     for (const host of document.querySelectorAll('[data-city-light-control]')) {
@@ -177,7 +181,10 @@ const CityLight = (() => {
       label.append('Light');
       const select = document.createElement('select');
       for (const [mode, label] of modes) select.add(new Option(label, mode));
-      select.addEventListener('change', () => apply(select.value, { remember: true, updateUrl: true }));
+      select.addEventListener('change', () => {
+        followsSharedMode = false;
+        apply(select.value, { remember: true, updateUrl: true });
+      });
       controls.push(select);
       label.append(select);
       host.append(label);
@@ -187,11 +194,10 @@ const CityLight = (() => {
   });
 
   window.addEventListener('storage', (event) => {
-    if (event.key === storageKey) apply(event.newValue ?? 'auto', { updateUrl: true });
+    if (followsSharedMode && (event.key === storageKey || event.key === null)) applySharedMode();
   });
   window.addEventListener('pageshow', (event) => {
-    const stored = storedMode();
-    if (event.persisted && modes.has(stored)) apply(stored, { updateUrl: true });
+    if (event.persisted && followsSharedMode) applySharedMode();
     else updateClock();
   });
 

@@ -1596,23 +1596,42 @@ function gardenStar(ctx, color) {
 function gardenBridge(x) {
   return { y: Math.round(300 - x * 0.24), h: Math.round(24 - x * 0.05) };
 }
+const sunSprites = new Map();
+const sunGlowRadius = 79;
+
 function paintSun(g, x, y, scale, t) {
+  let sprite = sunSprites.get(scale);
+  const margin = Math.ceil(sunGlowRadius * scale);
+  if (!sprite) {
+    sprite = document.createElement('canvas');
+    sprite.width = sprite.height = margin * 2;
+    const layer = sprite.getContext('2d');
+    layer.translate(margin, margin);
+    layer.scale(scale, scale);
+    layer.translate(-320, -66);
+    paintSunCore(layer);
+    sunSprites.set(scale, sprite);
+  }
   g.save();
-  g.translate(x, y);
-  g.scale(scale, scale);
-  g.translate(-320, -66);
+  g.drawImage(sprite, x - margin, y - margin);
+  paintSunGlow(g, x, y, (30 + Math.round(4 * Math.sin(t * 2))) * scale, '#fff78d88');
+  g.restore();
+}
+
+function paintSunGlow(g, x, y, radius, color) {
+  const glow = g.createRadialGradient(x, y, 0, x, y, radius);
+  glow.addColorStop(0, color);
+  glow.addColorStop(1, color.slice(0, 7) + '00');
+  g.fillStyle = glow;
+  g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+
+function paintSunCore(g) {
   const box = (x, y, w, h, c) => {
     g.fillStyle = c;
     g.fillRect(Math.round(x), Math.round(y), w, h);
   };
-  function glow(x, y, r, c) {
-    const grad = g.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, c);
-    grad.addColorStop(1, c.slice(0, 7) + '00');
-    box(x - r, y - r, r * 2, r * 2, grad);
-  }
-
-  glow(320, 66, 79, '#ffb945b0');
+  paintSunGlow(g, 320, 66, sunGlowRadius, '#ffb945b0');
   for (let j = 0; j < 24; j++) {
     const a = (j * Math.PI) / 12;
     const length = j % 2 ? 25 : j % 3 ? 34 : 49;
@@ -1640,6 +1659,4 @@ function paintSun(g, x, y, scale, t) {
       box(320 - w, 66 + i, w * 2 + 1, 1, c);
     }
   }
-  glow(320, 66, 30 + Math.round(4 * Math.sin(t * 2)), '#fff78d88');
-  g.restore();
 }

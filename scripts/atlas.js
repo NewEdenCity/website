@@ -16,6 +16,7 @@ const stations = [
   { angle: 4.12, wait: 2.4, travel: 19 },
 ];
 const railPeriod = stations.reduce((total, station) => total + station.wait + station.travel, 0);
+const trainCycle = createTrainCycle(railPeriod, railPeriod + 12);
 const bridges = [214, 297, 382, 480, 554];
 const canal = [
   [111, 274],
@@ -170,7 +171,7 @@ const atlasLighting = {
     stars: 28,
   },
   night: {
-    disc: { x: 650, y: 23, size: 10, halo: '#55708a', color: '#e3eaf0' },
+    disc: { x: 650, y: 23, size: 10 },
     cloud: '#8fa6bd30',
     haze: '#556e8f40',
     tint: '#0a1c4bbb',
@@ -1012,7 +1013,7 @@ function drawFerry(g, x, y, angle, large) {
 
 function trainPosition(time) {
   // The last stop has a longer layover during night service.
-  let remaining = time % (railPeriod + (CityLight.isNight ? 12 : 0));
+  let remaining = trainCycle(time);
   for (const [i, station] of stations.entries()) {
     if (remaining < station.wait) return station.angle;
     remaining -= station.wait;
@@ -1258,43 +1259,15 @@ function draw(time) {
   ctx.drawImage(litForeground, 0, 0);
 }
 
-const motion = document.querySelector('#motion');
-let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-let elapsed = 0;
-let lastFrame;
-let request;
-
-function frame(now) {
-  if (lastFrame === undefined) lastFrame = now;
-  if (now - lastFrame >= 1000 / 30) {
-    elapsed += Math.min((now - lastFrame) / 1000, 0.1);
-    lastFrame = now;
-    draw(elapsed);
-  }
-  request = requestAnimationFrame(frame);
-}
-
-function setMotion() {
-  motion.textContent = running ? 'Pause' : 'Play';
-  motion.classList.toggle('paused', !running);
-  lastFrame = undefined;
-  if (running) request = requestAnimationFrame(frame);
-  else cancelAnimationFrame(request);
-}
-motion.addEventListener('click', () => {
-  running = !running;
-  setMotion();
-});
+const motion = createCityMotion(draw);
 function redrawLighting() {
   relight();
-  draw(elapsed);
+  draw(motion.time);
 }
 document.addEventListener('city-light-change', redrawLighting);
 document.addEventListener('city-moon-change', () => {
   if (CityLight.mode === 'night') redrawLighting();
 });
-relight();
-draw(0);
-setMotion();
+redrawLighting();
 const { x: moonX, y: moonY } = atlasLighting.night.disc;
 CityLight.addMoonButton(canvas, moonX, moonY, () => Boolean(atlasLighting[CityLight.mode].disc));
