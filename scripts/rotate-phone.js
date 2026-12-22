@@ -1,7 +1,14 @@
 (() => {
+  const isPhone = navigator.userAgentData?.mobile ||
+    /\b(?:iPhone|iPod|Android.*Mobile)\b/i.test(navigator.userAgent);
   const phoneInPortrait = matchMedia(
-    '(orientation: portrait) and (max-width: 600px) and (pointer: coarse) and (hover: none)',
+    isPhone
+      ? '(orientation: portrait)'
+      : '(orientation: portrait) and (max-width: 600px) and (pointer: coarse) and (hover: none)',
   );
+  const dismissalKey = 'new-eden-rotate-phone-dismissed';
+  let dismissed = false;
+
   const prompt = document.createElement('dialog');
   prompt.className = 'rotate-phone';
   prompt.setAttribute('aria-labelledby', 'rotate-phone-title');
@@ -16,14 +23,33 @@
   `;
   document.body.append(prompt);
 
+  function rememberDismissal() {
+    dismissed = true;
+    try {
+      sessionStorage.setItem(dismissalKey, 'true');
+    } catch {
+      // The prompt can still be dismissed for the current page.
+    }
+  }
+
   function updatePrompt() {
-    if (phoneInPortrait.matches) {
+    try {
+      dismissed ||= sessionStorage.getItem(dismissalKey) === 'true';
+    } catch {
+      // Storage can be unavailable when browsing local files or blocking site data.
+    }
+    if (phoneInPortrait.matches && !dismissed) {
       if (!prompt.open) prompt.showModal();
     } else {
       prompt.close();
     }
   }
 
+  prompt.addEventListener('submit', rememberDismissal);
+  prompt.addEventListener('cancel', rememberDismissal);
   phoneInPortrait.addEventListener('change', updatePrompt);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) updatePrompt();
+  });
   updatePrompt();
 })();
