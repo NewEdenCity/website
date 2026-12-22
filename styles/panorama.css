@@ -211,6 +211,11 @@ a:hover {
     width: 80vw;
   }
 }
+@media (max-width: 670px) and (orientation: landscape) and (pointer: coarse) {
+  .panorama-view {
+    width: 100%;
+  }
+}
 nav {
   justify-content: center;
   row-gap: 12px;

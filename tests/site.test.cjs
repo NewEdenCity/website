@@ -1,8 +1,9 @@
 const assert = require('node:assert/strict');
+const { readdirSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { test } = require('node:test');
 const { pathToFileURL } = require('node:url');
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 
 const site = process.env.SITE_DIR || resolve(__dirname, '..');
 const pageUrl = (file) => pathToFileURL(resolve(site, file)).href;
@@ -57,6 +58,60 @@ test('the atlas and its street scenes open directly from disk', { timeout: 60_00
     }
 
     assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the rotate prompt follows phone orientation and remembers dismissal across scenes', { timeout: 60_000 }, async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  });
+  const portrait = { width: 375, height: 667 };
+  const landscape = { width: 667, height: 375 };
+  const phone = { isMobile: true, hasTouch: true, viewport: portrait };
+  try {
+    const page = await browser.newPage(phone);
+    const prompt = page.getByRole('dialog', { name: 'Rotate your phone' });
+    await page.goto(pageUrl('index.html'));
+    await prompt.waitFor();
+    const icon = prompt.locator('.rotate-phone-icon');
+    assert.equal(await icon.evaluate((element) => getComputedStyle(element).animationName), 'turn-phone');
+
+    await page.setViewportSize(landscape);
+    await prompt.waitFor({ state: 'hidden' });
+    await page.goto(pageUrl('city-hall.html'));
+    assert.equal(await prompt.isVisible(), false);
+    assert.equal(await page.locator('.panorama-view').evaluate((view) =>
+      view.offsetWidth === view.parentElement.clientWidth,
+    ), true, 'the landscape panorama should fit the scene');
+
+    await page.setViewportSize(portrait);
+    await prompt.waitFor();
+    await page.goto(pageUrl('index.html'));
+    await prompt.waitFor();
+    await prompt.getByRole('button', { name: 'Continue in portrait' }).click();
+    await prompt.waitFor({ state: 'hidden' });
+
+    const cityHall = page.locator('.pin[data-scene-link="city-hall"]');
+    const cityHallUrl = await cityHall.evaluate((link) => link.href);
+    await cityHall.press('Enter');
+    await page.waitForURL(cityHallUrl);
+    assert.equal(await prompt.isVisible(), false);
+
+    const desktop = await browser.newPage({ viewport: portrait });
+    await desktop.goto(pageUrl('index.html'));
+    assert.equal(await desktop.getByRole('dialog').isVisible(), false);
+
+    const foldable = await browser.newPage({ ...devices['Galaxy Z Fold 6'], reducedMotion: 'reduce' });
+    const foldablePrompt = foldable.getByRole('dialog', { name: 'Rotate your phone' });
+    foldable.setDefaultTimeout(5_000);
+    for (const file of readdirSync(site).filter((file) => file.endsWith('.html'))) {
+      await foldable.goto(pageUrl(file));
+      await foldablePrompt.waitFor();
+      const foldableIcon = foldablePrompt.locator('.rotate-phone-icon');
+      assert.equal(await foldableIcon.evaluate((element) => getComputedStyle(element).animationName), 'none', file);
+    }
   } finally {
     await browser.close();
   }
