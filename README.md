@@ -28,4 +28,6 @@ Auto follows the Jerusalem clock. To preview lighting, append `?light=daylight`,
 
 When the scene shows a full moon, click it or focus it and press Enter or Space to hear a wolf howl. The effect uses an edited [U.S. Fish and Wildlife Service recording](https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg) in the public domain.
 
+Use **Ambience** to listen to the atlas or district’s soundscape. The original, synthesized loops are bundled with the site and start off by default. Your choice carries between scenes when browser storage is available. If your browser requires another gesture after navigation, use **Play ambience here**.
+
 Check each district from the map and back. Try notes, pause and resume, keyboard navigation and a narrow viewport. Reduced motion starts each canvas paused and skips camera transitions.

@@ -121,6 +121,27 @@ body .view-controls :is(button, select) {
 body .view-controls :is(button, select):hover {
   border-color: #efc575;
 }
+.ambience-toggle span {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-left: .4em;
+  font-size: .85em;
+}
+body .view-controls .ambience-toggle[aria-pressed='true'] {
+  border-color: #efc575;
+  color: #ffdf91;
+  background: #39402b;
+}
+.view-controls button:focus-visible {
+  outline: 2px solid #ffdf91;
+  outline-offset: 3px;
+}
+.ambience-status:not(:empty) {
+  flex-basis: 100%;
+  color: #f5e8c5;
+  font-size: 12px;
+  text-align: right;
+}
 #motion:before {
   content: 'Ⅱ';
   color: #ffcb6b;
@@ -165,6 +186,12 @@ a:hover {
   body .view-controls :is(button, select) {
     padding: 0 7px;
     font-size: 12px;
+  }
+  body .view-controls {
+    justify-content: center;
+  }
+  .ambience-status:not(:empty) {
+    text-align: center;
   }
   a {
     font-size: 14px;
