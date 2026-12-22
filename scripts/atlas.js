@@ -1068,16 +1068,29 @@ function drawPeople(time) {
   }
 }
 
+const turbines = [
+  // West Gardens dunes.
+  [17, 156, 13, 0.8],
+  [57, 128, 14, 0],
+  [89, 128, 12, 2],
+  // The eastern field follows the dunes outside the city edge.
+  [684, 94, 9, 0.3],
+  [671, 108, 10, 1.7],
+  [701, 116, 11, 0.5],
+  [731, 120, 10, 1.4],
+  [754, 119, 10, 1.1],
+  [683, 126, 12, 1],
+  [745, 148, 13, 1.9],
+  [718, 160, 15, 3],
+  [746, 188, 15, 1.2],
+  [752, 219, 15, 0.2],
+];
+
 function animateTurbines(time) {
   const dark = atlasLighting[CityLight.mode].stars;
   const cream = dark ? '#b7b298' : '#f0e2ba';
   const shade = dark ? '#555b64' : '#9d7966';
-  for (const [x, y, size, offset] of [
-    [61, 162, 15, 0],
-    [89, 128, 12, 2],
-    [683, 126, 12, 1],
-    [718, 160, 15, 3],
-  ]) {
+  for (const [x, y, size, offset] of turbines) {
     oval(ctx, x + 2, y, 4, 2, shade);
     rect(ctx, x, y - size, 1, size, cream);
     rect(ctx, x + 1, y - size, 1, size, shade);
