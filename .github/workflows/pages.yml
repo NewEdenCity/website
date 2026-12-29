@@ -44,13 +44,11 @@ jobs:
       - name: Stage and test the site
         run: |
           mkdir "$RUNNER_TEMP/site"
-          cp -R *.html CNAME assets scripts styles wasm "$RUNNER_TEMP/site/"
+          cp -R *.html CNAME assets scripts styles "$RUNNER_TEMP/site/"
           mkdir "$RUNNER_TEMP/site/beta"
-          cp -R beta-src/*.html beta-src/assets beta-src/scripts beta-src/styles beta-src/wasm "$RUNNER_TEMP/site/beta/"
+          cp -R beta-src/*.html beta-src/assets beta-src/scripts beta-src/styles "$RUNNER_TEMP/site/beta/"
           SITE_DIR="$RUNNER_TEMP/site" npm test
           SITE_DIR="$RUNNER_TEMP/site/beta" npm test
-          rm -rf "$RUNNER_TEMP/site/wasm"
-          rm -rf "$RUNNER_TEMP/site/beta/wasm"
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
