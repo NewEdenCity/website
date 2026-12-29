@@ -983,7 +983,8 @@ function drawFerry(g, x, y, angle, large) {
   if (bridge !== undefined) {
     const bank = canalY(bridge);
     g.beginPath();
-    g.rect(0, 0, width, height);
+    // Keep the cutout local to the ferry, its wake and the bridge deck.
+    g.rect(x - 40, y - 32, 80, 64);
     g.moveTo(bridge - 4, bank - 16);
     g.lineTo(bridge + 4, bank - 16);
     g.lineTo(bridge - 4, bank + 15);
@@ -1047,7 +1048,7 @@ function drawTrain(g, x, y, angle, compression, car) {
     g.font = 'bold 4px monospace';
     g.textAlign = 'center';
     g.fillStyle = '#294854';
-    g.fillText(railMonogram, 0, -1, 12);
+    g.fillText(railMonogram, 0, 1, 12);
   }
   g.restore();
 }

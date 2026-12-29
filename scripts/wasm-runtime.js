@@ -229,6 +229,7 @@
 
     save() {
       const surface = this.surface;
+      if (surface.clipCount) flushAll(); // A nested save needs the mask from queued clips.
       // An untouched mask is all-visible, so only clip-exercised surfaces pay for the copy.
       surface.stack.push({
         ...surface.state, transform: surface.state.transform.slice(),
@@ -241,6 +242,7 @@
       if (!previous) return;
       this.surface.state = previous;
       if (surface.clipCount === previous.clipCount) return;
+      surface.clipCount = previous.clipCount;
       // aux 0 tells the rasterizer to refill the mask with "visible".
       if (previous.mask) emit(surface, OP.RESTORE_MASK, 0, 0, 0, 0, 0, writeBytes(previous.mask));
       else emit(surface, OP.RESTORE_MASK);
@@ -276,8 +278,12 @@
       const corners = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(([px, py]) =>
         transformPoint(this.surface.state, px, py));
       this.surface.path[this.surface.path.length - 1] = corners;
+      this.closePath();
     }
-    closePath() {}
+    closePath() {
+      const points = this.surface.path.at(-1);
+      if (points?.length > 1 && points.at(-1) !== points[0]) points.push(points[0]);
+    }
 
     clearRect(x, y, w, h) {
       if (x === 0 && y === 0 && w >= this.surface.width && h >= this.surface.height) {
@@ -303,7 +309,6 @@
         const [x1, y1] = transformPoint(state, g.x1, g.y1);
         const scale = Math.hypot(state.transform[0], state.transform[1]);
         const data = new Uint8Array(24 + g.stops.length * 8);
-        const view = new Uint32Array(data.buffer);
         setU32(data, 0, g.kind);
         setF32(data, 4, x0); setF32(data, 8, y0);
         setF32(data, 12, g.kind === 1 ? Math.max(0.001, g.x1 * scale) : x1);
@@ -348,10 +353,6 @@
           emit(this.surface, OP.LINE, points[i - 1][0], points[i - 1][1],
             points[i][0], points[i][1], color, bits(width));
         }
-        if (points.length > 2 && state.lineJoin === 'round') {
-          const first = points[0], last = points[points.length - 1];
-          emit(this.surface, OP.LINE, last[0], last[1], first[0], first[1], color, bits(width));
-        }
       }
     }
     ellipse(x, y, rx, ry, rotation = 0, start = 0, end = Math.PI * 2) {
@@ -360,7 +361,7 @@
       const steps = Math.max(12, Math.min(48, Math.round(Math.max(rx, ry) * 1.5)));
       const cos = Math.cos(rotation), sin = Math.sin(rotation);
       const points = [];
-      for (let i = 0; i < steps; i++) {
+      for (let i = 0; i <= steps; i++) {
         const a = start + ((end - start) * i) / steps;
         const px = x + rx * Math.cos(a) * cos - ry * Math.sin(a) * sin;
         const py = y + rx * Math.cos(a) * sin + ry * Math.sin(a) * cos;
@@ -389,7 +390,6 @@
         [dx, dy] = args;
         sx = 0; sy = 0; sw = source.width; sh = source.height; dw = sw; dh = sh;
       }
-      flushAll();
       const state = this.surface.state;
       const corners = [[dx, dy], [dx + dw, dy], [dx + dw, dy + dh], [dx, dy + dh]].map(([px, py]) =>
         transformPoint(state, px, py));
@@ -431,20 +431,27 @@
     }
     fillText(text, x, y, maxWidth) {
       const state = this.surface.state;
-      const size = parseFloat(state.font) || 4;
-      const [px, ty] = transformPoint(state, x, y);
-      const scale = Math.hypot(state.transform[0], state.transform[1]);
-      const textWidth = this.measureText(text).width * scale;
-      const tx = state.textAlign === 'center' ? px - textWidth / 2 :
-        state.textAlign === 'end' || state.textAlign === 'right' ? px - textWidth : px;
-      const data = new Uint8Array(4 + text.length);
-      new DataView(data.buffer).setUint32(0, text.length, true);
-      for (let i = 0; i < text.length; i++) data[4 + i] = text.charCodeAt(i);
-      emit(this.surface, OP.TEXT, tx, ty + size * scale, size * scale,
+      const natural = this.measureText(text).width;
+      const width = Math.min(natural, maxWidth ?? natural);
+      if (width <= 0) return;
+      const scale = natural / (4 * text.length);
+      if (state.textAlign === 'center') x -= width / 2;
+      else if (state.textAlign === 'end' || state.textAlign === 'right') x -= width;
+      const [px, py] = transformPoint(state, x, y);
+      const [a, b, c, d] = state.transform;
+      const advance = width / (4 * text.length);
+      const data = new Uint8Array(12 + text.length);
+      setU32(data, 0, text.length);
+      writeInto(data, 4, c * scale, d * scale);
+      for (let i = 0; i < text.length; i++) data[12 + i] = text.charCodeAt(i);
+      emit(this.surface, OP.TEXT, px, py, a * advance, b * advance,
         alpha(state, rgba(state.fillStyle)), writeBytes(data));
     }
     createImageData(w, h) { return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; }
-    measureText(text) { return { width: text.length * 3 }; }
+    measureText(text) {
+      const size = Number(this.surface.state.font.match(/([\d.]+)px/)?.[1] ?? 10);
+      return { width: text.length * 4 * Math.max(1, Math.round(size / 5)) };
+    }
   }
 
   const nativeGetContext = HTMLCanvasElement.prototype.getContext;

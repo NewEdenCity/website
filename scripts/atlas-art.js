@@ -345,19 +345,12 @@ function createAtlasArt() {
     }
     return { image: copy(314, 232, 140, 50), x: 314, top: 232, y: 245, court: true };
   }
-  function light(g, x, y, r, color) {
-    const halo = g.createRadialGradient(x, y, 0, x, y, r);
-    halo.addColorStop(0, color);
-    halo.addColorStop(1, color.slice(0, 7) + '00');
-    g.fillStyle = halo;
-    g.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
   function illuminate(g) {
     for (const r of [95, 138, 195, 258, 292]) {
       for (let i = 0; i < r * 0.57; i++) {
         const [x, y] = polar((i / 0.57 / r) * fullTurn, r);
         if (x < 108 || x > 662 || Math.abs(y - canalY(x)) < 16) continue;
-        light(g, x, y, 6, '#ffa33e88');
+        paintRadialGlow(g, x, y, 6, '#ffa33e88');
         rect(g, x, y, 1, 1, '#ffeea5');
       }
     }
@@ -366,21 +359,21 @@ function createAtlasArt() {
       for (let r = 81; r < 296; r += 12) {
         const [x, y] = polar(angle, r);
         if (Math.abs(y - canalY(x)) < 13) continue;
-        light(g, x, y, 7, '#ffb84988');
+        paintRadialGlow(g, x, y, 7, '#ffb84988');
         rect(g, x, y, 2, 1, '#ffea97');
       }
     }
     for (const x of bridges) {
       const y = canalY(x);
       for (const j of [0, 14, 28]) {
-        light(g, x - j * 0.27, y - 14 + j, 8, '#ffc35188');
+        paintRadialGlow(g, x - j * 0.27, y - 14 + j, 8, '#ffc35188');
         rect(g, x - j * 0.27, y - 14 + j, 2, 1, '#fff2a1');
       }
     }
-    for (const { x, y, w, h } of falls) light(g, x + w / 2, y + h - 5, 24, '#25e5fc66');
+    for (const { x, y, w, h } of falls) paintRadialGlow(g, x + w / 2, y + h - 5, 24, '#25e5fc66');
   }
   function nightGlow(g) {
-    for (const [x, y] of lamps) light(g, x, y, 8, '#ffb64f66');
+    for (const [x, y] of lamps) paintRadialGlow(g, x, y, 8, '#ffb64f66');
     for (const [x, y, r] of [
       [114, 243, 29],
       [622, 246, 28],
@@ -388,13 +381,13 @@ function createAtlasArt() {
       [239, 122, 22],
       [522, 115, 22],
     ]) {
-      light(g, x, y, r, '#ffb74759');
+      paintRadialGlow(g, x, y, r, '#ffb74759');
     }
     for (const [x, y] of [
       [114, 234],
       [622, 242],
     ]) {
-      light(g, x, y, 10, '#ffc83ebb');
+      paintRadialGlow(g, x, y, 10, '#ffc83ebb');
       rect(g, x - 1, y - 1, 2, 2, '#ffffb0');
     }
   }

@@ -32,7 +32,7 @@ fn color_a(c: u32) -> u32 { c & 255 }
 fn blend(mut h: [u8], i: u64, r: u32, g: u32, b: u32, a: u32) {
     if a == 0 { return }
     let da = h[i + 3].to_u32()
-    if da == 0 {
+    if a == 255 || da == 0 {
         h[i] = r.to_u8()
         h[i + 1] = g.to_u8()
         h[i + 2] = b.to_u8()
@@ -132,20 +132,16 @@ fn gradient_at(h: [u8], g: u64, px: f32, py: f32) -> u32 {
         if len2 <= 0.0f32 { 0.0f32 } else { std.num.clamp(((px - x0) * dx + (py - y0) * dy) / len2, 0.0f32, 1.0f32) }
     }
     let stops = rd_u32(h, g + 20).to_u64()
-    let total = std.num.max(1u64, stops)
-    let lo = 0u32
-    loop (i: u64 = 0) {
-        if i + 1 >= total { break lo }
-        let pos = rd_f32(h, g + 24 + i * 8)
-        if t < pos { break i.to_u32() }
-        if t <= rd_f32(h, g + 24 + (i + 1) * 8) { break i.to_u32() }
+    if stops == 0 { return 0 }
+    let lo = loop (i: u64 = 0) {
+        if i + 1 >= stops || t <= rd_f32(h, g + 24 + (i + 1) * 8) { break i }
         continue(i + 1)
     }
-    let hi = std.num.min(lo.to_u64() + 1, total - 1)
-    let p0 = rd_f32(h, g + 24 + lo.to_u64() * 8)
+    let hi = std.num.min(lo + 1, stops - 1)
+    let p0 = rd_f32(h, g + 24 + lo * 8)
     let p1 = rd_f32(h, g + 24 + hi * 8)
     let mix = if p1 <= p0 { 0.0f32 } else { std.num.clamp((t - p0) / (p1 - p0), 0.0f32, 1.0f32) }
-    let c0 = rd_u32(h, g + 28 + lo.to_u64() * 8)
+    let c0 = rd_u32(h, g + 28 + lo * 8)
     let c1 = rd_u32(h, g + 28 + hi * 8)
     let r = std.num.min(255, (color_r(c0).to_f32() * (1.0f32 - mix) + color_r(c1).to_f32() * mix + 0.5f32).to_u32())
     let gg = std.num.min(255, (color_g(c0).to_f32() * (1.0f32 - mix) + color_g(c1).to_f32() * mix + 0.5f32).to_u32())
@@ -285,12 +281,16 @@ fn polygon_paint(mut h: [u8], dst: u64, w: u64, hgt: u64, path: u64, color: u32)
 
 fn clip_path(mut h: [u8], dst: u64, w: u64, hgt: u64, path: u64) {
     let mask = dst + 8 + w * hgt * 4
+    let (min_x, min_y, max_x, max_y) = path_bounds(h, path)
     loop (py: u64 = 0) {
         if py >= hgt { break }
+        let y = py.to_f32() + 0.5f32
         loop (px: u64 = 0) {
             if px >= w { break }
             let i = mask + py * w + px
-            h[i] = if h[i] != 0 && path_inside(h, path, px.to_f32() + 0.5f32, py.to_f32() + 0.5f32) { 1 } else { 0 }
+            let x = px.to_f32() + 0.5f32
+            let in_bounds = x >= min_x && x < max_x && y >= min_y && y < max_y
+            h[i] = if in_bounds && h[i] != 0 && path_inside(h, path, x, y) { 1 } else { 0 }
             continue(px + 1)
         }
         continue(py + 1)
@@ -322,14 +322,19 @@ fn blit(mut h: [u8], dst: u64, w: u64, hgt: u64, dx: f32, dy: f32, dw: f32, dh: 
     let x1 = std.num.min(w.to_i64(), (dx + dw).round().to_i64())
     let y1 = std.num.min(hgt.to_i64(), (dy + dh).round().to_i64())
     if x0 >= x1 || y0 >= y1 { return }
+    // Full-width layers and sprites advance one source pixel per destination pixel.
+    let direct = sx == 0.0f32 && sw == dw && sw == sw_src.to_f32() && dx == dx.round()
+    let first = (x0 - dx.round().to_i64()).to_u64()
     loop (py: u64 = y0.to_u64()) {
         if py >= y1.to_u64() { break }
         let sy_px = std.num.min((sh_src - 1).to_f32(), std.num.max(0.0f32, (sy + (py.to_f32() - dy) * sh / dh).floor())).to_u64()
         loop (px: u64 = x0.to_u64()) {
             if px >= x1.to_u64() { break }
-            if visible(h, dst, w, hgt, px, py) {
-                let sx_px = std.num.min((sw_src - 1).to_f32(), std.num.max(0.0f32, (sx + (px.to_f32() - dx) * sw / dw).floor())).to_u64()
-                let si = src + 8 + (sy_px * sw_src + sx_px) * 4
+            let sx_px = if direct { first + (px - x0.to_u64()) } else {
+                std.num.min((sw_src - 1).to_f32(), std.num.max(0.0f32, (sx + (px.to_f32() - dx) * sw / dw).floor())).to_u64()
+            }
+            let si = src + 8 + (sy_px * sw_src + sx_px) * 4
+            if h[si + 3] != 0 && visible(h, dst, w, hgt, px, py) {
                 let a = (h[si + 3].to_u32() * alpha + 127) / 255
                 blend(mut h, dst + 8 + (py * w + px) * 4, h[si].to_u32(), h[si + 1].to_u32(), h[si + 2].to_u32(), a)
             }
@@ -367,9 +372,9 @@ fn put_image(mut h: [u8], dst: u64, w: u64, hgt: u64, dx: i64, dy: i64, data: u6
 // 3x5 uppercase bitmap glyphs for the train monogram.
 fn glyph(ch: u8) -> u16 {
     match ch {
-        65 => 0x0E51, 66 => 0x0E49, 67 => 0x0F00, 68 => 0x0E49, 69 => 0x1F11,
+        65 => 0x0E51, 66 => 0x0E49, 67 => 0x0F00, 68 => 0x0E49, 69 => 0xF34E,
         70 => 0x1F10, 71 => 0x0F01, 72 => 0x1111, 73 => 0x1C71, 74 => 0x0711,
-        75 => 0x1250, 76 => 0x101F, 77 => 0x1551, 78 => 0x1311, 79 => 0x0E11,
+        75 => 0x1250, 76 => 0x101F, 77 => 0x1551, 78 => 0xBFDA, 79 => 0x0E11,
         80 => 0x1E10, 81 => 0x0E21, 82 => 0x1E50, 83 => 0x0F01, 84 => 0x1F04,
         85 => 0x1111, 86 => 0x111A, 87 => 0x1555, 88 => 0x1150, 89 => 0x1150,
         90 => 0x1F04, 48 => 0x0E11, 49 => 0x0611, 50 => 0x1D11, 51 => 0x1D01,
@@ -378,31 +383,34 @@ fn glyph(ch: u8) -> u16 {
     }
 }
 
-fn draw_text(mut h: [u8], dst: u64, w: u64, hgt: u64, x: f32, y: f32, size: f32, color: u32, data: u64) {
+// The two transformed pixel axes keep the initials aligned with the moving car.
+fn draw_text(mut h: [u8], dst: u64, w: u64, hgt: u64, x: f32, y: f32, a: f32, b: f32, color: u32, data: u64) {
     let len = rd_u32(h, data).to_u64()
-    let scale = std.num.max(1i64, size.round().to_i64() / 5)
-    let cursor = x.round().to_i64() - (len.to_i64() * 4 * scale) / 2
+    let c = rd_f32(h, data + 4)
+    let d = rd_f32(h, data + 8)
+    let scale = (c * c + d * d).sqrt()
     loop (i: u64 = 0) {
         if i >= len { break }
-        let bits = glyph(h[data + 4 + i])
+        let bits = glyph(h[data + 12 + i])
         loop (row: u64 = 0) {
             if row >= 5 { break }
             loop (col: u64 = 0) {
                 if col >= 3 { break }
                 let bit = (bits >> (15 - (row * 3 + col)).to_u16()) & 1
                 if bit != 0 {
+                    let u = (4 * i + col).to_f32() + 0.5f32
+                    let v = row.to_f32() - 4.5f32
                     rect_paint(
                         mut h, dst, w, hgt,
-                        (cursor + col.to_i64() * scale).to_f32(),
-                        (y.round().to_i64() - (5 - row.to_i64()) * scale).to_f32(),
-                        scale.to_f32(), scale.to_f32(), color, false,
+                        x + a * u + c * v - scale * 0.5f32,
+                        y + b * u + d * v - scale * 0.5f32,
+                        scale, scale, color, false,
                     )
                 }
                 continue(col + 1)
             }
             continue(row + 1)
         }
-        cursor += 4 * scale
         continue(i + 1)
     }
 }
@@ -444,7 +452,7 @@ pub fn render(mut heap: [u8], cmd_start: u32, cmd_len: u32) -> u64 {
         } else if op == OP_PUT_IMAGE {
             put_image(mut heap, dst, sw, sh, x.round().to_i64(), y.round().to_i64(), aux)
         } else if op == OP_TEXT {
-            draw_text(mut heap, dst, sw, sh, x, y, w, color, aux)
+            draw_text(mut heap, dst, sw, sh, x, y, w, h, color, aux)
         } else if op == OP_RESTORE_MASK {
             restore_mask(mut heap, dst, sw, sh, aux)
         }

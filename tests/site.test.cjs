@@ -7,6 +7,8 @@ const { chromium, devices } = require('playwright');
 
 const site = process.env.SITE_DIR || resolve(__dirname, '..');
 const pageUrl = (file) => pathToFileURL(resolve(site, file)).href;
+const fullMoon = new Date('2027-01-22T17:48:00Z');
+const newMoon = new Date('2027-01-07T23:26:00Z');
 
 test('the atlas and its street scenes open directly from disk', { timeout: 60_000 }, async () => {
   const browser = await chromium.launch({
@@ -68,8 +70,9 @@ test('the wasm rasterizer paints what the native 2d context paints', { timeout: 
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   });
   try {
-    async function capture(file, useWasm) {
+    async function capture(file, useWasm, time = fullMoon) {
       const page = await browser.newPage({ reducedMotion: 'reduce' });
+      await page.clock.setFixedTime(time);
       if (!useWasm) {
         await page.route('**/scripts/wasm-runtime.js', (route) =>
           route.fulfill({ contentType: 'text/javascript', body: '' }));
@@ -77,7 +80,10 @@ test('the wasm rasterizer paints what the native 2d context paints', { timeout: 
       await page.goto(pageUrl(file) + '?light=night');
       const counts = await page.evaluate(() => {
         const canvas = document.querySelector('canvas');
-        const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+        const context = canvas.getContext('2d');
+        const renderer = context instanceof CanvasRenderingContext2D ? 'native' :
+          window.NewEdenWasm && context.surface ? 'wasm' : 'unknown';
+        const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
         const at = (x, y) => {
           const i = (y * canvas.width + x) * 4;
           return data[i + 3] > 0 && data[i] > 200 && data[i + 1] > 200 && data[i + 2] > 200;
@@ -91,9 +97,10 @@ test('the wasm rasterizer paints what the native 2d context paints', { timeout: 
             if (Math.abs(x - 650) < 14 && Math.abs(y - 23) < 14 && at(x, y)) moon++;
           }
         }
-        return { opaque, bright, moon };
+        return { opaque, bright, moon, renderer };
       });
       await page.close();
+      assert.equal(counts.renderer, useWasm ? 'wasm' : 'native', `${file}: unexpected canvas renderer`);
       return counts;
     }
 
@@ -106,17 +113,98 @@ test('the wasm rasterizer paints what the native 2d context paints', { timeout: 
     assert.ok(atlasWasm.moon > atlasNative.moon * 0.7,
       `wasm moon pixels ${atlasWasm.moon} drifted from native ${atlasNative.moon}`);
 
-    for (const [file, wasm, native] of [
-      ['index.html', atlasWasm, atlasNative],
-      ['mayors-office.html', await capture('mayors-office.html', true),
-        await capture('mayors-office.html', false)],
-    ]) {
+    assert.equal((await capture('index.html', true, newMoon)).moon, 0);
+
+    for (const file of readdirSync(site).filter((name) => name.endsWith('.html') && name !== 'atlas.html')) {
+      const wasm = file === 'index.html' ? atlasWasm : await capture(file, true);
+      const native = file === 'index.html' ? atlasNative : await capture(file, false);
       assert.ok(wasm.opaque > 0 && native.opaque > 0, `${file} must paint its canvas`);
       assert.ok(Math.abs(wasm.opaque - native.opaque) < native.opaque * 0.005,
         `${file}: wasm painted ${wasm.opaque} opaque pixels, native ${native.opaque}`);
       assert.ok(Math.abs(wasm.bright - native.bright) < Math.max(64, native.bright * 0.2),
         `${file}: wasm lit ${wasm.bright} bright pixels, native ${native.bright}`);
     }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the atlas preserves gradients, paths, train lettering and frame boundaries', async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  });
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.goto(pageUrl('index.html') + '?light=daylight');
+    const result = await page.evaluate(async () => {
+      const g = makeCanvas(32, 32).getContext('2d');
+      const gradient = g.createLinearGradient(0, 0, 0, 9);
+      ['#ff0000', '#00ff00', '#0000ff', '#ffffff'].forEach((color, i) =>
+        gradient.addColorStop(i / 3, color));
+      g.fillStyle = gradient;
+      g.fillRect(0, 0, 1, 9);
+      const colors = [1, 4, 7].map((y) => [...g.getImageData(0, y, 1, 1).data]);
+
+      line(g, [[2, 2], [28, 2], [28, 28]], 2, '#ffffff');
+      const open = g.getImageData(12, 12, 1, 1).data[3];
+      g.closePath();
+      g.stroke();
+      const closed = g.getImageData(12, 12, 1, 1).data[3];
+      g.clearRect(0, 0, 32, 32);
+      drawTrain(g, 16, 16, 0, 1, 1);
+      const ink = g.getImageData(12, 12, 8, 5).data;
+      const letters = Array.from({ length: 40 }, (_, i) =>
+        ink[4 * i] === 41 && ink[4 * i + 1] === 72 && ink[4 * i + 2] === 84 ? '#' : '.').join('');
+
+      let copies = 0;
+      const present = ctx.surface.present;
+      ctx.surface.present = () => { copies++; present(); };
+      draw(0); // Both ferries pass under bridges.
+      await Promise.resolve();
+      ctx.surface.present = present;
+      return { colors, open, closed, letters, copies, clips: ctx.surface.clipCount };
+    });
+    const expected = [[128, 128, 0, 255], [0, 128, 128, 255], [128, 128, 255, 255]];
+    result.colors.forEach((color, i) =>
+      assert.ok(color.every((n, j) => Math.abs(n - expected[i][j]) <= 1), `gradient interval ${i}`));
+    assert.equal(result.open, 0);
+    assert.equal(result.closed, 255);
+    assert.equal(result.letters, ['#.#.###.', '###.#...', '###.##..', '#.#.#...', '#.#.###.'].join(''));
+    assert.equal(result.copies, 1);
+    assert.equal(result.clips, 0);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the South Bank daytime train clears the left edge before resetting', async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  });
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.goto(pageUrl('south-bank.html') + '?light=daylight');
+    const tail = await page.evaluate(async () => {
+      let nextFrame;
+      window.requestAnimationFrame = (callback) => { nextFrame = callback; };
+      document.querySelector('#motion').click();
+      const g = document.querySelector('canvas').getContext('2d');
+      const samples = [];
+      for (let ms = 0; ms <= 17500; ms += 100) {
+        nextFrame(ms);
+        await Promise.resolve();
+        if (ms !== 15500 && ms !== 17000 && ms !== 17500) continue;
+        const pixels = g.getImageData(0, 219, 100, 60).data;
+        let right = -1;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i] === 255 && pixels[i + 1] === 242 && pixels[i + 2] === 199)
+            right = Math.max(right, (i / 4) % 100);
+        }
+        samples.push(right);
+      }
+      return samples;
+    });
+    assert.ok(tail[0] > tail[1] && tail[1] >= 0 && tail[2] === -1, `train tail at ${tail}`);
   } finally {
     await browser.close();
   }
@@ -147,6 +235,11 @@ test('the rotate prompt follows phone orientation and remembers dismissal across
 
     await page.setViewportSize(portrait);
     await prompt.waitFor();
+    await page.waitForFunction(() => {
+      const view = document.querySelector('section');
+      const overflow = view.scrollWidth - view.clientWidth;
+      return overflow > 0 && Math.abs(view.scrollLeft - overflow / 2) <= 1;
+    });
     await page.goto(pageUrl('index.html'));
     await prompt.waitFor();
     await prompt.getByRole('button', { name: 'Continue in portrait' }).click();
@@ -161,6 +254,12 @@ test('the rotate prompt follows phone orientation and remembers dismissal across
     const desktop = await browser.newPage({ viewport: portrait });
     await desktop.goto(pageUrl('index.html'));
     assert.equal(await desktop.getByRole('dialog').isVisible(), false);
+    await desktop.evaluate(() => {
+      document.documentElement.dataset.travel = 'arriving';
+      document.querySelector('section').getAnimations()[0].pause();
+    });
+    await desktop.emulateMedia({ reducedMotion: 'reduce' });
+    await desktop.waitForFunction(() => getComputedStyle(document.querySelector('.pin')).opacity === '1');
 
     const foldable = await browser.newPage({ ...devices['Galaxy Z Fold 6'], reducedMotion: 'reduce' });
     const foldablePrompt = foldable.getByRole('dialog', { name: 'Rotate your phone' });

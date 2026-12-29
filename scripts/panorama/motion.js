@@ -28,7 +28,10 @@
   const moonY = office ? 88 : 39;
   const moonRadius = CityLight.moon.width / 2;
   const trainSpeed = 32;
-  const trainCycle = bank && createTrainCycle(960 / trainSpeed, 1344 / trainSpeed, 466 / trainSpeed);
+  const trainStart = 820, cars = 5, carWidth = 41;
+  const trainCycle = bank && createTrainCycle(
+    (trainStart + cars * carWidth) / trainSpeed, 1344 / trainSpeed, 466 / trainSpeed,
+  );
   let roofLights, hallLights, mayorPortrait;
 
   function paintStreetLights(ctx) {
@@ -137,15 +140,15 @@
 
   function train(t) {
     // Leave more time between trains at night without slowing a crossing.
-    const lead = 820 - trainCycle(t) * trainSpeed;
-    for (let j = 0; j < 5; j++) {
-      const start = Math.round(lead + j * 41);
-      for (let i = 0; i < 41; i++) {
+    const lead = trainStart - trainCycle(t) * trainSpeed;
+    for (let j = 0; j < cars; j++) {
+      const start = Math.round(lead + j * carWidth);
+      for (let i = 0; i < carWidth; i++) {
         const x = start + i,
           y = rail(x);
-        const cut = j === 0 ? Math.max(0, 10 - i) : j === 4 ? Math.max(0, i - 30) : 0;
+        const cut = j === 0 ? Math.max(0, 10 - i) : j === cars - 1 ? Math.max(0, i - 30) : 0;
         box(x, y - 14 + cut, 1, 14 - cut, '#162f43');
-        if (i === 40) continue;
+        if (i === carWidth - 1) continue;
         box(x, y - 13 + cut, 1, 10 - cut, '#fff2c7');
         if (cut < 7 && (i % 6 !== 0 || (j === 0 && i < 12))) {
           box(x, y - 11 + cut, 1, 6 - Math.min(6, cut), '#214360');
@@ -581,5 +584,12 @@
     panorama.append(canvas);
   }
   CityLight.addMoonButton(canvas, moonX, moonY, darkMode);
-  view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
+  let scrollable = false;
+  function centerPanorama() {
+    const overflow = view.scrollWidth - view.clientWidth;
+    if (overflow > 0 && !scrollable) view.scrollLeft = overflow / 2;
+    scrollable = overflow > 0;
+  }
+  centerPanorama();
+  window.addEventListener('resize', centerPanorama);
 })();

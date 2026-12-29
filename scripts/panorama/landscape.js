@@ -33,10 +33,8 @@ function paintLandscape(scene, district) {
   function gradient(y, end, colors) {
     const grad = g.createLinearGradient(0, y, 0, end);
     colors.forEach((c, i) => grad.addColorStop(i / (colors.length - 1), c));
-    for (let i = y; i < end; i += 3) {
-      g.fillStyle = grad;
-      g.fillRect(0, i, 640, 3);
-    }
+    g.fillStyle = grad;
+    g.fillRect(0, y, 640, end - y);
   }
   function cloud(x, y, size) {
     const lobes = [];
@@ -1623,11 +1621,11 @@ function paintSun(g, x, y, scale, t) {
   }
   g.save();
   g.drawImage(sprite, x - margin, y - margin);
-  paintSunGlow(g, x, y, (30 + Math.round(4 * Math.sin(t * 2))) * scale, '#fff78d88');
+  paintRadialGlow(g, x, y, (30 + Math.round(4 * Math.sin(t * 2))) * scale, '#fff78d88');
   g.restore();
 }
 
-function paintSunGlow(g, x, y, radius, color) {
+function paintRadialGlow(g, x, y, radius, color) {
   const glow = g.createRadialGradient(x, y, 0, x, y, radius);
   glow.addColorStop(0, color);
   glow.addColorStop(1, color.slice(0, 7) + '00');
@@ -1640,7 +1638,7 @@ function paintSunCore(g) {
     g.fillStyle = c;
     g.fillRect(Math.round(x), Math.round(y), w, h);
   };
-  paintSunGlow(g, 320, 66, sunGlowRadius, '#ffb945b0');
+  paintRadialGlow(g, 320, 66, sunGlowRadius, '#ffb945b0');
   for (let j = 0; j < 24; j++) {
     const a = (j * Math.PI) / 12;
     const length = j % 2 ? 25 : j % 3 ? 34 : 49;

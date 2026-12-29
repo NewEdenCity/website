@@ -29,8 +29,13 @@
     }
   }
 
-  document.addEventListener('animationend', (event) => {
-    if (event.animationName === 'camera-arrive') clearTravel();
+  function finishArrival(event) {
+    if (event.animationName === 'camera-arrive' && page.dataset.travel === 'arriving') clearTravel();
+  }
+  document.addEventListener('animationend', finishArrival);
+  document.addEventListener('animationcancel', finishArrival);
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches && page.dataset.travel === 'arriving') clearTravel();
   });
 
   document.addEventListener('click', (event) => {
