@@ -39,6 +39,7 @@ jobs:
           mkdir "$RUNNER_TEMP/site"
           cp -R *.html CNAME assets scripts styles wasm "$RUNNER_TEMP/site/"
           SITE_DIR="$RUNNER_TEMP/site" npm test
+          rm -rf "$RUNNER_TEMP/site/wasm"
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
