@@ -461,15 +461,14 @@
     if (!context) {
       context = new WasmContext(this);
       surfaceContexts.set(this, context);
-      const presentCtx = nativeGetContext.call(this, '2d');
-      if (presentCtx) {
-        const image = presentCtx.createImageData(this.width, this.height);
-        const surface = context.surface;
-        surface.present = () => {
-          image.data.set(pixelsOf(surface));
-          presentCtx.putImageData(image, 0, 0);
-        };
-      }
+      let presentCtx, image;
+      const surface = context.surface;
+      surface.present = () => {
+        presentCtx ??= nativeGetContext.call(this, '2d');
+        image ??= presentCtx.createImageData(this.width, this.height);
+        image.data.set(pixelsOf(surface));
+        presentCtx.putImageData(image, 0, 0);
+      };
     }
     return context;
   };

@@ -63,6 +63,9 @@ section {
 .pin:is(.active, :focus-visible)::before {
   opacity: 1;
 }
+.pin:focus-visible {
+  z-index: 9;
+}
 .pin:is(.active, :focus-visible) span {
   background: #ffdf91;
   color: #152724;
@@ -121,6 +124,11 @@ html[data-travel] .pin {
 }
 .pin[data-scene-link='city-hall']::after {
   top: 66%;
+}
+@media (max-width: 520px) {
+  .pin[data-scene-link='city-hall']::after {
+    top: auto;
+  }
 }
 .pin[data-scene-link='heart'] {
   width: 17%;

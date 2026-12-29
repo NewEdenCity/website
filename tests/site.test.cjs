@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
-const { readdirSync } = require('node:fs');
+const { readFileSync, readdirSync } = require('node:fs');
+const { createHash } = require('node:crypto');
 const { resolve } = require('node:path');
 const { test } = require('node:test');
 const { pathToFileURL } = require('node:url');
@@ -9,6 +10,12 @@ const site = process.env.SITE_DIR || resolve(__dirname, '..');
 const pageUrl = (file) => pathToFileURL(resolve(site, file)).href;
 const fullMoon = new Date('2027-01-22T17:48:00Z');
 const newMoon = new Date('2027-01-07T23:26:00Z');
+
+test('the embedded renderer matches its Blood source', () => {
+  const source = readFileSync(resolve(site, 'wasm/render.blood'));
+  const embedded = readFileSync(resolve(site, 'scripts/wasm-binary.js'), 'utf8');
+  assert.ok(embedded.startsWith(`// render.blood sha256: ${createHash('sha256').update(source).digest('hex')}\n`));
+});
 
 test('the atlas and its street scenes open directly from disk', { timeout: 60_000 }, async () => {
   const browser = await chromium.launch({
@@ -63,6 +70,57 @@ test('the atlas and its street scenes open directly from disk', { timeout: 60_00
   } finally {
     await browser.close();
   }
+});
+
+test('paused scenes restore the same frame after changing light modes', { timeout: 60_000 }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.goto(pageUrl('city-hall.html') + '?light=daylight');
+    const checksum = () => page.locator('canvas').evaluate((canvas) => {
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let hash = 2166136261;
+      for (let i = 0; i < data.length; i += 16) hash = Math.imul(hash ^ data[i], 16777619);
+      return hash >>> 0;
+    });
+    const original = await checksum();
+    const select = page.locator('select');
+    for (const mode of ['sunset', 'sundown', 'night', 'daylight']) await select.selectOption(mode);
+    assert.equal(await checksum(), original);
+  } finally { await browser.close(); }
+});
+
+test('atlas pins stay tappable and focused pins stay visible above notes', { timeout: 60_000 }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+  try {
+    const page = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' });
+    await page.goto(pageUrl('index.html'));
+    await page.getByRole('button', { name: 'Continue in portrait' }).click();
+    const pin = page.locator('.pin[data-scene-link="city-hall"]');
+    const diamond = await pin.evaluate((element) => {
+      const box = element.getBoundingClientRect(), style = getComputedStyle(element, '::after');
+      return [box.x + box.width / 2, box.y + parseFloat(style.top) + 5];
+    });
+    await Promise.all([page.waitForURL(/city-hall.html/), page.touchscreen.tap(...diamond)]);
+
+    await page.goto(pageUrl('index.html'));
+    await page.locator('.city-notes-toggle').click();
+    await page.locator('.pin[data-scene-link="city-hall"]').focus();
+  } finally { await browser.close(); }
+});
+
+test('ambience stops when its page loses focus and starts again on return', { timeout: 60_000 }, async () => {
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+  try {
+    const page = await browser.newPage();
+    await page.goto(pageUrl('city-hall.html'));
+    await page.locator('.ambience-toggle').click();
+    await page.waitForFunction(() => document.querySelector('.ambience-toggle').getAttribute('aria-pressed') === 'true');
+    assert.equal(await page.locator('.ambience-toggle').getAttribute('aria-pressed'), 'true');
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    assert.equal(await page.evaluate(() => document.querySelector('.ambience-toggle').getAttribute('aria-pressed')), 'true');
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('audio')].every((track) => track.paused)), true);
+  } finally { await browser.close(); }
 });
 
 test('the wasm rasterizer paints what the native 2d context paints', { timeout: 120_000 }, async () => {

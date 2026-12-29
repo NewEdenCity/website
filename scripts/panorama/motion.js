@@ -11,13 +11,7 @@
     ctx.fillRect(Math.round(x), Math.round(y), w, h);
   };
   const box = (x, y, w, h, c) => paintBox(g, x, y, w, h, c);
-  function paintGlow(ctx, x, y, r, c) {
-    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, c);
-    grad.addColorStop(1, c.slice(0, 7) + '00');
-    paintBox(ctx, x - r, y - r, r * 2, r * 2, grad);
-  }
-  const glow = (x, y, r, c) => paintGlow(g, x, y, r, c);
+  const glow = (x, y, r, c) => paintRadialGlow(g, x, y, r, c);
   const darkMode = () => ['night', 'sundown'].includes(CityLight.mode);
   const bank = district === 'south-bank',
     canal = district === 'canal-quarter',
@@ -36,16 +30,16 @@
 
   function paintStreetLights(ctx) {
     if (highGardens) {
-      paintGlow(ctx, 352, 87, 24, '#ff962e99');
+      paintRadialGlow(ctx, 352, 87, 24, '#ff962e99');
       gardenStar(ctx, '#ffe893');
       const roof = trees.getContext('2d');
       for (const x of [279, 302, 325]) {
-        paintGlow(roof, x, 76, 15, '#ffb33377');
+        paintRadialGlow(roof, x, 76, 15, '#ffb33377');
         paintBox(roof, x - 1, 76, 2, 2, '#fff0a1');
       }
       for (let y = 114; y < 360; y += 34) {
         for (const x of [338, 365]) {
-          paintGlow(ctx, x, y, 7, '#ffad43ab');
+          paintRadialGlow(ctx, x, y, 7, '#ffad43ab');
           paintBox(ctx, x - 1, y - 1, 3, 2, '#fff0a1');
         }
       }
@@ -53,7 +47,7 @@
     }
     if (marina) {
       for (const x of [148, 312, 473]) {
-        paintGlow(ctx, x + 1, 207, 11, '#ffb34e88');
+        paintRadialGlow(ctx, x + 1, 207, 11, '#ffb34e88');
         paintBox(ctx, x - 1, 206, 4, 3, '#ffe8aa');
       }
       return;
@@ -61,10 +55,10 @@
     for (let x = 14; x < 640; x += 26) {
       const y = bank || canal ? 257 : district === 'heart' ? 262 : 248;
       if (district === 'city-hall' && Math.abs(x - 320) < 100) continue;
-      paintGlow(ctx, x, y, 10, '#ffa33c88');
+      paintRadialGlow(ctx, x, y, 10, '#ffa33c88');
       paintBox(ctx, x, y - 1, 2, 2, '#fff19c');
       if (bank) {
-        paintGlow(ctx, x, rail(x) + 4, 7, '#ffb04a77');
+        paintRadialGlow(ctx, x, rail(x) + 4, 7, '#ffb04a77');
         paintBox(ctx, x, rail(x) + 3, 2, 1, '#fff2a1');
       }
     }
@@ -92,17 +86,17 @@
             [238, 186, 105],
           ];
       for (const [x, y, r] of roofs) {
-        paintGlow(ctx, x, y - r * 0.36, Math.round(r * 0.85), '#ffb14866');
-        paintGlow(ctx, x, y - r * 0.8 - 8, 9, '#ffb148cc');
+        paintRadialGlow(ctx, x, y - r * 0.36, Math.round(r * 0.85), '#ffb14866');
+        paintRadialGlow(ctx, x, y - r * 0.8 - 8, 9, '#ffb148cc');
         paintBox(ctx, x - 1, y - r * 0.8 - 9, 3, 3, '#ffe190');
       }
       if (canal)
         for (let x = 14; x < 640; x += 31) {
-          paintGlow(ctx, x, 232, 18, '#ff8e31a0');
+          paintRadialGlow(ctx, x, 232, 18, '#ff8e31a0');
           paintBox(ctx, x, 229, 3, 4, '#ffdf79');
         }
     }
-    if (bank || district === 'heart') paintGlow(ctx, 320, 149, 67, '#ff952e55');
+    if (bank || district === 'heart') paintRadialGlow(ctx, 320, 149, 67, '#ff952e55');
   }
 
   function paintHallLights(ctx) {
@@ -111,11 +105,11 @@
       [320, 47],
       [525, 95],
     ]) {
-      paintGlow(ctx, x, y, 12, '#ffc540a8');
+      paintRadialGlow(ctx, x, y, 12, '#ffc540a8');
       paintBox(ctx, x - 1, y - 1, 3, 3, '#ffde69');
     }
-    paintGlow(ctx, 320, 150, 79, '#ffa5419c');
-    paintGlow(ctx, 320, 55, 49, '#ffbc554d');
+    paintRadialGlow(ctx, 320, 150, 79, '#ffa5419c');
+    paintRadialGlow(ctx, 320, 55, 49, '#ffbc554d');
     for (let j = -23; j <= 23; j++) {
       const w = Math.round(Math.sqrt(529 - j * j));
       paintBox(ctx, 320 - w, 150 + j, w * 2 + 1, 1, '#ffde87');
@@ -133,7 +127,7 @@
       }
     }
     ctx.clip();
-    paintGlow(ctx, officeX, 170, 20, '#ffab5577');
+    paintRadialGlow(ctx, officeX, 170, 20, '#ffab5577');
     for (let i = -1; i <= 1; i++) paintBox(ctx, officeX + i * 5, 167, 2, 20, '#ffdc8a');
     ctx.restore();
   }
@@ -294,7 +288,7 @@
       // Test the visible facade after trees and closer buildings have covered some panes.
       for (const [x, y, w, h] of windows) {
         const i = 4 * (Math.round(x) + 640 * Math.round(y));
-        if ([135, 34, 67].includes(basePixels[i])) {
+        if (basePixels[i] === 135 && basePixels[i + 1] === 207 && basePixels[i + 2] === 173) {
           ctx.fillStyle = (x + y) % 3 ? '#ffc565' : '#fff0ab';
           ctx.fillRect(x, y, w, h);
           ctx.fillStyle = '#ffab441f';
@@ -547,13 +541,13 @@
         const d = y > 141 ? 11 : 7;
         for (const x of [171 - d, 171 + d]) paintBox(skyline, x, y, 2, 1, '#ffcf7e');
       }
-      paintGlow(skyline, 171, 93, 10, '#ffb54166');
+      paintRadialGlow(skyline, 171, 93, 10, '#ffb54166');
       paintBox(skyline, 170, 92, 2, 2, '#ffdd83');
-      paintGlow(room, 250, 216, 80, '#ff9b303b');
-      paintGlow(room, 249, 205, 30, '#ffae3677');
+      paintRadialGlow(room, 250, 216, 80, '#ff9b303b');
+      paintRadialGlow(room, 249, 205, 30, '#ffae3677');
       paintBox(room, 222, 202, 54, 2, '#fff8b4');
     }
-    paintGlow(room, 264, 237, 49, '#ffc44855');
+    paintRadialGlow(room, 264, 237, 49, '#ffc44855');
   }
   function relight() {
     background = grade(scene, 0, 0, background);
@@ -584,6 +578,9 @@
     panorama.append(canvas);
   }
   CityLight.addMoonButton(canvas, moonX, moonY, darkMode);
+  document.querySelector('.mayor-window')?.addEventListener('focus', (event) =>
+    event.target.scrollIntoView({ inline: 'center', block: 'nearest' }),
+  );
   let scrollable = false;
   function centerPanorama() {
     const overflow = view.scrollWidth - view.clientWidth;

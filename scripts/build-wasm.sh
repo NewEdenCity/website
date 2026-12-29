@@ -18,10 +18,11 @@ export BLOOD_CC BLOOD_WASM_LD
 mkdir -p "$root/dist"
 (cd "$root/wasm" && blood check && blood build neweden.render --target wasm32-unknown-unknown --emit cdylib -o "$root/dist/neweden.wasm")
 python3 - "$root" <<'PY'
-import base64, sys
+import base64, hashlib, sys
 from pathlib import Path
 root = Path(sys.argv[1])
 data = base64.b64encode((root / 'dist/neweden.wasm').read_bytes()).decode()
-(root / 'scripts/wasm-binary.js').write_text('window.NEW_EDEN_WASM_BASE64 = "' + data + '";\n')
+source = hashlib.sha256((root / 'wasm/render.blood').read_bytes()).hexdigest()
+(root / 'scripts/wasm-binary.js').write_text('// render.blood sha256: ' + source + '\nwindow.NEW_EDEN_WASM_BASE64 = "' + data + '";\n')
 PY
 printf 'Built dist/neweden.wasm and scripts/wasm-binary.js\n'

@@ -220,9 +220,9 @@ nav {
   justify-content: center;
   row-gap: 12px;
 }
-nav a:first-child[href^='index.html'] {
+body[data-district] nav a:first-child {
   color: #ffcf77;
 }
-nav a:first-child[href^='index.html']:after {
+body[data-district] nav a:first-child:after {
   content: none;
 }

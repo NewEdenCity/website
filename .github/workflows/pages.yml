@@ -37,7 +37,7 @@ jobs:
       - name: Stage and test the site
         run: |
           mkdir "$RUNNER_TEMP/site"
-          cp -R *.html CNAME assets scripts styles "$RUNNER_TEMP/site/"
+          cp -R *.html CNAME assets scripts styles wasm "$RUNNER_TEMP/site/"
           SITE_DIR="$RUNNER_TEMP/site" npm test
       - name: Upload site
         uses: actions/upload-pages-artifact@v3

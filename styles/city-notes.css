@@ -1,11 +1,3 @@
-.city-notes-toggle {
-  border: 1px solid #6f8268;
-  padding: .38em .58em;
-  color: #f3ead4;
-  background: #192b25;
-  font: 600 11px/1.2 system-ui, sans-serif;
-  cursor: pointer;
-}
 .city-notes-toggle:hover { background: #365341; }
 .city-notes {
   position: absolute;
