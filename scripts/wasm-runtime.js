@@ -72,6 +72,18 @@
       if (hex.length === 6) return (parseInt(hex, 16) << 8 | 255) >>> 0;
       if (hex.length === 8) return parseInt(hex, 16) >>> 0;
     }
+    const fn = typeof style === 'string' && style.match(/^rgba?\(([^)]+)\)$/);
+    if (fn) {
+      const parts = fn[1].split(',').map((part) => part.trim());
+      if (parts.length >= 3) {
+        const chan = (value) => {
+          const n = parseFloat(value);
+          return (value.endsWith('%') ? Math.round((n / 100) * 255) : Math.round(n)) & 255;
+        };
+        const a = parts.length === 4 ? (parts[3].endsWith('%') ? Math.round((parseFloat(parts[3]) / 100) * 255) : Math.round(parseFloat(parts[3]) * 255)) : 255;
+        return ((chan(parts[0]) << 24) | (chan(parts[1]) << 16) | (chan(parts[2]) << 8) | (a & 255)) >>> 0;
+      }
+    }
     return 0xff000000;
   }
 

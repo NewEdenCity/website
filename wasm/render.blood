@@ -38,11 +38,22 @@ fn blend(mut h: [u8], i: u64, r: u32, g: u32, b: u32, a: u32) {
         h[i + 2] = b.to_u8()
         h[i + 3] = a.to_u8()
     } else {
+        // source-over in premultiplied space, the way canvas composites: the
+        // straight-space formula diverges wildly once the destination has alpha.
+        // shortcut: lands within 2 LSB of Skia's fixed-point rounding, not bit-exact;
+        // upgrade only if a visual regression demands SkPMSrcOver-for-SkPMSrcOver.
         let inv = 255 - a
-        h[i] = ((h[i].to_u32() * inv + r * a + 127) / 255).to_u8()
-        h[i + 1] = ((h[i + 1].to_u32() * inv + g * a + 127) / 255).to_u8()
-        h[i + 2] = ((h[i + 2].to_u32() * inv + b * a + 127) / 255).to_u8()
-        h[i + 3] = std.num.min(255, a + (da * inv + 127) / 255).to_u8()
+        let pr = (r * a + 127) / 255
+        let pg = (g * a + 127) / 255
+        let pb = (b * a + 127) / 255
+        let dr = (h[i].to_u32() * da + 127) / 255
+        let dg = (h[i + 1].to_u32() * da + 127) / 255
+        let db = (h[i + 2].to_u32() * da + 127) / 255
+        let na = std.num.min(255, a + (da * inv + 127) / 255)
+        h[i] = std.num.min(255, ((pr + (dr * inv + 127) / 255) * 255 + na / 2) / na).to_u8()
+        h[i + 1] = std.num.min(255, ((pg + (dg * inv + 127) / 255) * 255 + na / 2) / na).to_u8()
+        h[i + 2] = std.num.min(255, ((pb + (db * inv + 127) / 255) * 255 + na / 2) / na).to_u8()
+        h[i + 3] = na.to_u8()
     }
 }
 
@@ -136,10 +147,10 @@ fn gradient_at(h: [u8], g: u64, px: f32, py: f32) -> u32 {
     let mix = if p1 <= p0 { 0.0f32 } else { std.num.clamp((t - p0) / (p1 - p0), 0.0f32, 1.0f32) }
     let c0 = rd_u32(h, g + 28 + lo.to_u64() * 8)
     let c1 = rd_u32(h, g + 28 + hi * 8)
-    let r = (color_r(c0).to_f32() * (1.0f32 - mix) + color_r(c1).to_f32() * mix).to_u32()
-    let gg = (color_g(c0).to_f32() * (1.0f32 - mix) + color_g(c1).to_f32() * mix).to_u32()
-    let b = (color_b(c0).to_f32() * (1.0f32 - mix) + color_b(c1).to_f32() * mix).to_u32()
-    let a = (color_a(c0).to_f32() * (1.0f32 - mix) + color_a(c1).to_f32() * mix).to_u32()
+    let r = std.num.min(255, (color_r(c0).to_f32() * (1.0f32 - mix) + color_r(c1).to_f32() * mix + 0.5f32).to_u32())
+    let gg = std.num.min(255, (color_g(c0).to_f32() * (1.0f32 - mix) + color_g(c1).to_f32() * mix + 0.5f32).to_u32())
+    let b = std.num.min(255, (color_b(c0).to_f32() * (1.0f32 - mix) + color_b(c1).to_f32() * mix + 0.5f32).to_u32())
+    let a = std.num.min(255, (color_a(c0).to_f32() * (1.0f32 - mix) + color_a(c1).to_f32() * mix + 0.5f32).to_u32())
     (r << 24) | (gg << 16) | (b << 8) | a
 }
 
@@ -370,10 +381,6 @@ fn glyph(ch: u8) -> u16 {
 fn draw_text(mut h: [u8], dst: u64, w: u64, hgt: u64, x: f32, y: f32, size: f32, color: u32, data: u64) {
     let len = rd_u32(h, data).to_u64()
     let scale = std.num.max(1i64, size.round().to_i64() / 5)
-    let r = color_r(color)
-    let g = color_g(color)
-    let b = color_b(color)
-    let a = color_a(color)
     let cursor = x.round().to_i64() - (len.to_i64() * 4 * scale) / 2
     loop (i: u64 = 0) {
         if i >= len { break }
