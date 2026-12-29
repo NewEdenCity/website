@@ -32,13 +32,19 @@
     if (needed <= heapSize) return;
     let size = Math.max(32 * 1024 * 1024, heapSize * 2);
     while (size < needed) size *= 2;
+    // blood_alloc grows linear memory, which detaches the old view: snapshot first.
+    const snapshot = H.length ? H.slice() : null;
     const next = wasm.blood_alloc(size, 16) >>> 0;
     if (!next) throw new Error('Blood wasm allocator out of memory');
     const view = new Uint8Array(wasm.memory.buffer, next, size);
-    if (H.length) view.set(H);
+    if (snapshot) view.set(snapshot);
+    const previous = heapPtr;
+    const previousSize = heapSize;
     heapPtr = next;
     heapSize = size;
     H = view;
+    // The new block holds a full copy, so the old block can go back to the allocator.
+    if (previous) wasm.blood_free(previous, previousSize);
     for (const context of surfaceContexts.values()) context.surface.view = null;
   }
 
@@ -61,6 +67,8 @@
   function rgba(style) {
     if (typeof style === 'string' && style[0] === '#') {
       const hex = style.slice(1);
+      if (hex.length === 3) return ((parseInt(hex[0] + hex[0], 16) << 24) | (parseInt(hex[1] + hex[1], 16) << 16) |
+        (parseInt(hex[2] + hex[2], 16) << 8) | 255) >>> 0;
       if (hex.length === 6) return (parseInt(hex, 16) << 8 | 255) >>> 0;
       if (hex.length === 8) return parseInt(hex, 16) >>> 0;
     }
@@ -83,11 +91,14 @@
     dataBase = align4(Math.max(dataBase, surfaceCursor));
     writeU32(offset, width);
     writeU32(offset + 4, height);
+    // Fresh surfaces must start transparent black like a native canvas; the heap
+    // region can hold stale command bytes from earlier flushes.
+    H.fill(0, offset + 8, offset + 8 + pixelBytes);
     H.fill(1, offset + 8 + pixelBytes, offset + total);
 
     return {
       canvas, offset, width, height, pixelBytes,
-      view: null, present: null,
+      view: null, present: null, clipCount: 0,
       state: {
         fillStyle: '#000000', strokeStyle: '#000000', lineWidth: 1,
         font: '10px sans-serif', textAlign: 'start',
@@ -138,7 +149,8 @@
     for (const cmd of cmdQueue) { H.set(cmd, at); at += 32; }
     cmdQueue.length = 0;
     wasm.render(heapPtr, heapSize, cmdOffset, cmdLen);
-    for (const surface of dirty) if (surface.present) surface.present();
+    // Detached scratch canvases never show, so skip copying their pixels to a native context.
+    for (const surface of dirty) if (surface.present && surface.canvas.isConnected) surface.present();
     dirty.clear();
     dataCursor = 0;
   }
@@ -205,14 +217,21 @@
 
     save() {
       const surface = this.surface;
-      surface.stack.push({ ...surface.state, transform: surface.state.transform.slice(), mask: maskOf(surface).slice() });
+      // An untouched mask is all-visible, so only clip-exercised surfaces pay for the copy.
+      surface.stack.push({
+        ...surface.state, transform: surface.state.transform.slice(),
+        clipCount: surface.clipCount, mask: surface.clipCount ? maskOf(surface).slice() : null,
+      });
     }
     restore() {
       const surface = this.surface;
       const previous = surface.stack.pop();
       if (!previous) return;
       this.surface.state = previous;
+      if (surface.clipCount === previous.clipCount) return;
+      // aux 0 tells the rasterizer to refill the mask with "visible".
       if (previous.mask) emit(surface, OP.RESTORE_MASK, 0, 0, 0, 0, 0, writeBytes(previous.mask));
+      else emit(surface, OP.RESTORE_MASK);
     }
     translate(x, y) {
       const [a, b, c, d, e, f] = this.surface.state.transform;
@@ -339,7 +358,9 @@
     }
     clip() {
       const subpaths = this.surface.path.filter((points) => points.length > 2);
-      if (subpaths.length) emit(this.surface, OP.CLIP, 0, 0, 0, 0, 0, writeBytes(encodePath(subpaths)));
+      if (!subpaths.length) return;
+      this.surface.clipCount++;
+      emit(this.surface, OP.CLIP, 0, 0, 0, 0, 0, writeBytes(encodePath(subpaths)));
     }
     createLinearGradient(x0, y0, x1, y1) { return gradient(0, x0, y0, x1, y1); }
     createRadialGradient(x0, y0, r0, x1, y1, r1) { return gradient(1, x0, y0, x1 === x0 ? r1 : x1, y1); }
@@ -399,8 +420,11 @@
     fillText(text, x, y, maxWidth) {
       const state = this.surface.state;
       const size = parseFloat(state.font) || 4;
-      const [tx, ty] = transformPoint(state, x, y);
+      const [px, ty] = transformPoint(state, x, y);
       const scale = Math.hypot(state.transform[0], state.transform[1]);
+      const textWidth = this.measureText(text).width * scale;
+      const tx = state.textAlign === 'center' ? px - textWidth / 2 :
+        state.textAlign === 'end' || state.textAlign === 'right' ? px - textWidth : px;
       const data = new Uint8Array(4 + text.length);
       new DataView(data.buffer).setUint32(0, text.length, true);
       for (let i = 0; i < text.length; i++) data[4 + i] = text.charCodeAt(i);

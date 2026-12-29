@@ -21,6 +21,7 @@ Open [index.html](index.html) directly in a modern browser. No build, server, or
 - [atlas.js](scripts/atlas.js) draws the bird’s-eye transit simulation. [atlas-art.js](scripts/atlas-art.js) adds the sandstone cliffs, waterfalls, landmarks, foreground and street lighting. The old [atlas.html](atlas.html) URL redirects to the map.
 - [landscape.js](scripts/panorama/landscape.js) draws seeded 640 × 360 scenery and foreground layers. The atlas also uses its desert, domes and sun tower.
 - [motion.js](scripts/panorama/motion.js) caches street lighting and animates the moving elements. The street pages select their camera with the body’s data-district attribute.
+- [wasm/render.blood](wasm/render.blood) is the Blood software rasterizer behind [wasm-runtime.js](scripts/wasm-runtime.js), which encodes Canvas2D calls into wasm so scenes render off the main thread’s native 2d path. [build-wasm.sh](scripts/build-wasm.sh) regenerates it; `scripts/wasm-binary.js` embeds the result and must not be edited by hand.
 
 ## Checks
 
@@ -32,4 +33,6 @@ Use **Ambience** to listen to the atlas or district’s soundscape. The original
 
 Check each district from the map and back. Try notes, pause and resume, keyboard navigation and a narrow viewport. Reduced motion starts each canvas paused and skips camera transitions.
 
-To run the browser smoke test used by Pages, run `npm ci`, `npx playwright install --only-shell --no-remove chromium`, and `npm test`. On systems that use their own Chromium build, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path and skip Playwright’s browser install.
+To run the browser smoke test used by Pages, run `npm ci`, `npx playwright install --only-shell --no-remove chromium`, and `npm test`. On systems that use their own Chromium build, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path and skip Playwright’s browser install. The test also compares wasm output against the native 2d context.
+
+After editing the renderer, rebuild it with the Blood 0.0.26 toolchain: `PATH="$HOME/.blood/bin:$PATH" sh scripts/build-wasm.sh`. It writes `dist/neweden.wasm` (a build artifact, not served) and refreshes the embedded `scripts/wasm-binary.js` the pages load.

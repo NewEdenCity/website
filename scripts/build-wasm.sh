@@ -15,12 +15,13 @@ if [ -z "${BLOOD_WASM_LD:-}" ] && ! command -v wasm-ld >/dev/null 2>&1; then
 fi
 export BLOOD_CC BLOOD_WASM_LD
 
-(cd "$root/wasm" && blood check && blood build neweden.render --target wasm32-unknown-unknown --emit cdylib -o "$root/assets/neweden.wasm")
+mkdir -p "$root/dist"
+(cd "$root/wasm" && blood check && blood build neweden.render --target wasm32-unknown-unknown --emit cdylib -o "$root/dist/neweden.wasm")
 python3 - "$root" <<'PY'
 import base64, sys
 from pathlib import Path
 root = Path(sys.argv[1])
-data = base64.b64encode((root / 'assets/neweden.wasm').read_bytes()).decode()
+data = base64.b64encode((root / 'dist/neweden.wasm').read_bytes()).decode()
 (root / 'scripts/wasm-binary.js').write_text('window.NEW_EDEN_WASM_BASE64 = "' + data + '";\n')
 PY
-printf 'Built assets/neweden.wasm and scripts/wasm-binary.js\n'
+printf 'Built dist/neweden.wasm and scripts/wasm-binary.js\n'

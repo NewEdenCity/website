@@ -229,11 +229,15 @@
     }
   }
   let background, trees;
-  function grade(source, offsetX = 0, offsetY = 0) {
-    const layer = document.createElement('canvas');
-    layer.width = source.width;
-    layer.height = source.height;
+  function grade(source, offsetX = 0, offsetY = 0, into) {
+    // Relight reruns on every light change, so reuse the layer canvases it was given.
+    const layer = into ?? document.createElement('canvas');
+    if (layer.width !== source.width || layer.height !== source.height) {
+      layer.width = source.width;
+      layer.height = source.height;
+    }
     const ctx = layer.getContext('2d');
+    ctx.clearRect(0, 0, source.width, source.height);
     ctx.drawImage(source, 0, 0);
     const pixels = ctx.getImageData(0, 0, source.width, source.height),
       p = pixels.data;
@@ -526,7 +530,7 @@
   function lightOffice() {
     const room = trees.getContext('2d');
     if (darkMode()) {
-      mayorPortrait = grade(mayor.image, mayor.x, mayor.y);
+      mayorPortrait = grade(mayor.image, mayor.x, mayor.y, mayorPortrait);
       // Light a few panes in the distant blocks, leaving the mountain slopes dark.
       const skyline = background.getContext('2d');
       for (let y = 148; y < 197; y++) {
@@ -549,8 +553,8 @@
     paintGlow(room, 264, 237, 49, '#ffc44855');
   }
   function relight() {
-    background = grade(scene);
-    trees = grade(front);
+    background = grade(scene, 0, 0, background);
+    trees = grade(front, 0, 0, trees);
     if (office) {
       lightOffice();
     } else if (darkMode()) {

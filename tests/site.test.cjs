@@ -63,6 +63,65 @@ test('the atlas and its street scenes open directly from disk', { timeout: 60_00
   }
 });
 
+test('the wasm rasterizer paints what the native 2d context paints', { timeout: 120_000 }, async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  });
+  try {
+    async function capture(file, useWasm) {
+      const page = await browser.newPage({ reducedMotion: 'reduce' });
+      if (!useWasm) {
+        await page.route('**/scripts/wasm-runtime.js', (route) =>
+          route.fulfill({ contentType: 'text/javascript', body: '' }));
+      }
+      await page.goto(pageUrl(file) + '?light=night');
+      const counts = await page.evaluate(() => {
+        const canvas = document.querySelector('canvas');
+        const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+        const at = (x, y) => {
+          const i = (y * canvas.width + x) * 4;
+          return data[i + 3] > 0 && data[i] > 200 && data[i + 1] > 200 && data[i + 2] > 200;
+        };
+        let opaque = 0, bright = 0, moon = 0;
+        for (let i = 0; i < data.length; i += 4) if (data[i + 3]) opaque++;
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            if (at(x, y)) bright++;
+            // The atlas night disc sits at (650, 23) with the moon drawn 20x20 around it.
+            if (Math.abs(x - 650) < 14 && Math.abs(y - 23) < 14 && at(x, y)) moon++;
+          }
+        }
+        return { opaque, bright, moon };
+      });
+      await page.close();
+      return counts;
+    }
+
+    // The shim must install before city-light.js grabs the moon canvas, or the
+    // night moon vanishes from every wasm page.
+    const atlasWasm = await capture('index.html', true);
+    const atlasNative = await capture('index.html', false);
+    assert.ok(atlasWasm.moon > 0 && atlasNative.moon > 0,
+      `the night moon must show, wasm saw ${atlasWasm.moon} pixels, native ${atlasNative.moon}`);
+    assert.ok(atlasWasm.moon > atlasNative.moon * 0.7,
+      `wasm moon pixels ${atlasWasm.moon} drifted from native ${atlasNative.moon}`);
+
+    for (const [file, wasm, native] of [
+      ['index.html', atlasWasm, atlasNative],
+      ['mayors-office.html', await capture('mayors-office.html', true),
+        await capture('mayors-office.html', false)],
+    ]) {
+      assert.ok(wasm.opaque > 0 && native.opaque > 0, `${file} must paint its canvas`);
+      assert.ok(Math.abs(wasm.opaque - native.opaque) < native.opaque * 0.005,
+        `${file}: wasm painted ${wasm.opaque} opaque pixels, native ${native.opaque}`);
+      assert.ok(Math.abs(wasm.bright - native.bright) < Math.max(64, native.bright * 0.2),
+        `${file}: wasm lit ${wasm.bright} bright pixels, native ${native.bright}`);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('the rotate prompt follows phone orientation and remembers dismissal across scenes', { timeout: 60_000 }, async () => {
   const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,

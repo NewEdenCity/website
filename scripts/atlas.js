@@ -1111,6 +1111,9 @@ function animateTurbines(time) {
 let litGround, litForeground, atmosphere;
 let skylineBatches;
 
+// Batch geometry never changes with the light mode, so reuse the canvases.
+const batchCanvases = [];
+
 function batchSkyline(items) {
   const batches = [];
   let start = 0;
@@ -1123,8 +1126,12 @@ function batchSkyline(items) {
     const top = Math.min(...sprites.map((sprite) => sprite.top));
     const right = Math.max(...sprites.map((sprite) => sprite.x + sprite.image.width));
     const bottom = Math.max(...sprites.map((sprite) => sprite.top + sprite.image.height));
-    const image = makeCanvas(right - x, bottom - top);
+    let image = batchCanvases[batches.length];
+    if (!image || image.width !== right - x || image.height !== bottom - top) {
+      image = batchCanvases[batches.length] = makeCanvas(right - x, bottom - top);
+    }
     const g = image.getContext('2d');
+    g.clearRect(0, 0, image.width, image.height);
     for (const sprite of sprites) g.drawImage(sprite.image, sprite.x - x, sprite.top - top);
     batches.push({ sprites, image, x, top, y: item.y, court: item.court });
     start = index + 1;
@@ -1153,8 +1160,11 @@ function drawSkyline(actors, time, dark) {
 
 function relight() {
   const preset = atlasLighting[CityLight.mode];
-  litGround = makeCanvas(width, height);
+  // Relight reruns on every light change, so reuse the fixed-size layers instead of
+  // leaking a wasm surface per canvas; the clear keeps reused pixels from lingering.
+  litGround ??= makeCanvas(width, height);
   const landscape = litGround.getContext('2d');
+  landscape.clearRect(0, 0, width, height);
   landscape.drawImage(tintedCanvas(groundCanvas, preset.tint), 0, 0);
   paintAtlasSky(landscape, preset);
   if (preset.stars) {
@@ -1168,8 +1178,9 @@ function relight() {
   }
   litForeground = tintedCanvas(foreground, preset.tint);
 
-  atmosphere = makeCanvas(width, height);
+  atmosphere ??= makeCanvas(width, height);
   const haze = atmosphere.getContext('2d');
+  haze.clearRect(0, 0, width, height);
   if (preset.stars) art.nightGlow(haze);
   const gradient = haze.createLinearGradient(0, 0, 0, 260);
   const tone = { daylight: '#ffdb9c', sunset: '#ff7540', sundown: '#cf6792', night: '#254db0' }[
@@ -1190,8 +1201,16 @@ function relight() {
   skylineBatches = batchSkyline(litSprites);
 }
 
+// Tinted copies are pure functions of (source, tint), so relight can reuse them.
+const tintCache = new WeakMap();
+
 function tintedCanvas(source, tint, windowColor) {
   if (!tint) return source;
+  const key = tint + (windowColor || '');
+  let byTint = tintCache.get(source);
+  if (!byTint) tintCache.set(source, (byTint = new Map()));
+  const cached = byTint.get(key);
+  if (cached) return cached;
   const result = makeCanvas(source.width, source.height);
   const g = result.getContext('2d');
   g.drawImage(source, 0, 0);
@@ -1216,6 +1235,7 @@ function tintedCanvas(source, tint, windowColor) {
       }
     }
   }
+  byTint.set(key, result);
   return result;
 }
 

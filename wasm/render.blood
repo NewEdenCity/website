@@ -288,9 +288,11 @@ fn clip_path(mut h: [u8], dst: u64, w: u64, hgt: u64, path: u64) {
 
 fn restore_mask(mut h: [u8], dst: u64, w: u64, hgt: u64, data: u64) {
     let mask = dst + 8 + w * hgt * 4
+    // data == 0 means the surface was never clipped: refill the mask with "visible".
+    let copied = data != 0
     loop (i: u64 = 0) {
         if i >= w * hgt { break }
-        h[mask + i] = h[data + i]
+        h[mask + i] = if copied { h[data + i] } else { 1 }
         continue(i + 1)
     }
 }
