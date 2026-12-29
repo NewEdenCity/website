@@ -100,7 +100,7 @@
 
   function pixelsOf(surface) {
     if (!surface.view || surface.view.buffer !== wasm.memory.buffer) {
-      surface.view = new Uint8Array(wasm.memory.buffer, heapPtr + surface.offset, surface.pixelBytes);
+      surface.view = new Uint8Array(wasm.memory.buffer, heapPtr + surface.offset + 8, surface.pixelBytes);
     }
     return surface.view;
   }
