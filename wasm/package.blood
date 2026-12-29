@@ -1,0 +1,7 @@
+Package {
+    name: "neweden_render"
+    version: "0.1.0"
+    entry: "neweden.render"
+    toolchain: "0.0.26"
+    ffi: Ffi { symbols: ["render"] }
+}
