@@ -2,7 +2,7 @@ name: Deploy static site to GitHub Pages
 
 on:
   push:
-    branches: [main, blood-wasm-port]
+    branches: [main, beta]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
       - name: Checkout beta branch
         uses: actions/checkout@v4
         with:
-          ref: blood-wasm-port
+          ref: beta
           path: beta-src
       - name: Configure Pages
         uses: actions/configure-pages@v5
